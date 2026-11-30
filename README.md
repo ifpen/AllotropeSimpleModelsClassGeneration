@@ -237,7 +237,7 @@ uv run python generate.py
 ```
 
 The first real generation downloads the OpenAPI Generator JAR pinned by
-`openapitools.json`. The `sbx` CLI and local virtualization support are needed
+`openapitools.json` into `~/.openapi-generator`. The `sbx` CLI and local virtualization support are needed
 on the host; the language toolchain is installed inside the sandbox.
 
 ### Generating and building locally

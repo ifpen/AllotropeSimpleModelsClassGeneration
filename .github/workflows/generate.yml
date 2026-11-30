@@ -88,6 +88,23 @@ jobs:
           version: 2026.5.2
           install: true
           cache: true
+      # The generator JAR pinned by openapitools.json lives in its storageDir
+      # (~/.openapi-generator). The CLI downloads it from Maven Central when it
+      # is missing; a failed download made a whole run fail, so the JAR is
+      # cached until the pin changes and fetched with retries otherwise.
+      - name: Restore the OpenAPI Generator JAR
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.openapi-generator
+          key: openapi-generator-${{ hashFiles('openapitools.json') }}
+      - name: Download the OpenAPI Generator JAR
+        run: |
+          for attempt in 1 2 3; do
+            openapi-generator-cli version && exit 0
+            echo "Attempt $attempt failed; retrying in 20 s." >&2
+            sleep 20
+          done
+          exit 1
       - name: Install Python dependencies
         run: uv sync --locked --all-extras
       - name: Generate and verify builds

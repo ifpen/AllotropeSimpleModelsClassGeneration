@@ -274,6 +274,7 @@ deselect those languages (`langs`) when completing a partial release.
 | Maven `401` on *Uploading bundle* | Not a Central Portal user token | §5.1 step 2 |
 | Maven *"Bundle has content that does NOT have a .pom file"* | Dot in the pre-release qualifier (`-beta.1`) | Maven form `-beta1` (already generated) |
 | Maven `429` downloading plugins | Maven Central rate limit | Re-run; dependencies are cached (`cache: maven`) |
+| `Could not check OpenAPI Generator CLI: … returned non-zero exit status 1` | The generator JAR could not be downloaded from Maven Central (the CLI's own message is printed below the error) | Re-run; once downloaded, the JAR is cached (`~/.openapi-generator`, keyed on `openapitools.json`) and the download step retries |
 | npm `404 Not Found - PUT …/@ifpen%2f…` | Token cannot write to the `@ifpen` scope | Scope-wide token (§5.2) |
 | npm `EOTP` (*requires a one-time password*) | `npm publish` with a token on a 2FA account | The workflow stages (`npm stage publish`); approve on npmjs.com |
 | `gh`: *forbids access via a fine-grained personal access token … lifetime greater than 366 days* | `ifpen` organization policy | Token with ≤ 366 days lifetime |

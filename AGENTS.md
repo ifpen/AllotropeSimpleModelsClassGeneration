@@ -243,7 +243,8 @@ uv sync --locked --all-extras
 
 Use `uv run pytest` for tests and `uv run python generate.py` to generate
 clients. The CLI wrapper is installed by mise; the OpenAPI Generator JAR remains
-pinned separately by `openapitools.json` and downloads on first generation.
+pinned separately by `openapitools.json` and downloads on first generation into its
+`storageDir`, `~/.openapi-generator`.
 
 To verify generated client builds without installing every language SDK on the
 host, `python verify_builds.py --specs commons gc hplc` runs the language builds
@@ -402,8 +403,9 @@ The workflow `generate.yml` runs on:
   reuse a label, registries reject republished versions.
 
 The `generate` job installs the toolchain pinned in `.mise.toml` with `jdx/mise-action`
-(the same versions as the Docker Sandbox), runs `uv sync --locked --all-extras`, then
-`uv run python generate.py`, which builds every generated module (commons first). Publish
+(the same versions as the Docker Sandbox), restores the generator JAR from its own cache
+(`~/.openapi-generator`, keyed on `openapitools.json`) or downloads it with retries, runs
+`uv sync --locked --all-extras`, then `uv run python generate.py`, which builds every generated module (commons first). Publish
 jobs resolve commons from the same run's artifact (local Maven install / NuGet feed) and
 npm specs wait for `publish-npm-commons`. Lint workflow changes with `actionlint`.
 
