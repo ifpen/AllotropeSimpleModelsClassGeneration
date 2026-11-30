@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import subprocess
 from pathlib import Path
 
 import pytest
@@ -125,6 +126,28 @@ class TestCli:
                 (7, 23, 0),
                 exact=True,
             )
+
+    def test_failed_check_shows_the_tool_output(self, capsys: pytest.CaptureFixture[str]):
+        """The CLI explains a failure on its own output; the exit status alone doesn't."""
+        failure = subprocess.CalledProcessError(
+            1,
+            ["openapi-generator-cli", "version"],
+            output="Download 7.23.0 ...\n",
+            stderr='Download failed, because of: "connect ETIMEDOUT"\n' + "x" * 1000 + "\n",
+        )
+        with patch("allotrope_gen.cli.subprocess.run", side_effect=failure):
+            assert not _check_version(
+                "OpenAPI Generator CLI",
+                ["openapi-generator-cli", "version"],
+                r"(\d+(?:\.\d+)+)",
+                (7, 23, 0),
+                exact=True,
+            )
+        err = capsys.readouterr().err
+        assert "returned non-zero exit status 1" in err
+        assert "        Download 7.23.0 ..." in err
+        assert 'Download failed, because of: "connect ETIMEDOUT"' in err
+        assert "x" * 1000 not in err  # long lines are shortened
 
     def test_resolve_java_adds_java_home_bin_to_path(self, tmp_path: Path):
         java_bin = tmp_path / "bin"

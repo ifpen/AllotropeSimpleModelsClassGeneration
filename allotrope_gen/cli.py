@@ -138,6 +138,9 @@ def _check_version(
         )
     except (OSError, subprocess.SubprocessError) as exc:
         print(f"[ERROR] Could not check {label}: {exc}", file=sys.stderr)
+        output = _failure_output(exc)
+        if output:
+            print(output, file=sys.stderr)
         return False
 
     output = f"{result.stdout}\n{result.stderr}"
@@ -164,6 +167,32 @@ def _check_version(
         )
         return False
     return True
+
+
+#: Lines and characters per line of a failed command's output that are shown.
+_FAILURE_LINES = 20
+_FAILURE_LINE_WIDTH = 300
+
+
+def _failure_output(exc: BaseException) -> str:
+    """Return the end of a failed command's output, indented, or ``""``.
+
+    The exit status alone hides why a tool failed: the OpenAPI Generator CLI
+    prints its reason ("Download failed, because of: …", "Invalid or corrupt
+    jarfile") and exits 1.  Its stack traces repeat a whole minified source
+    line, so lines are shortened.
+    """
+    parts = []
+    for stream in (getattr(exc, "stdout", None), getattr(exc, "stderr", None)):
+        if isinstance(stream, bytes):
+            stream = stream.decode("utf-8", errors="replace")
+        if isinstance(stream, str) and stream.strip():
+            parts.append(stream.strip())
+    lines = "\n".join(parts).splitlines()[-_FAILURE_LINES:]
+    return "\n".join(
+        "        " + (line if len(line) <= _FAILURE_LINE_WIDTH else line[:_FAILURE_LINE_WIDTH] + " …")
+        for line in lines
+    )
 
 
 def _resolve_java() -> str | None:
