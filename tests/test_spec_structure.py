@@ -198,3 +198,27 @@ def test_class_names_tell_their_package(path: Path):
     else:
         prefixes = _COMMONS_PREFIXES.get(path.name, ("",))
     assert [name for name in classes if not name.startswith(prefixes)] == []
+
+
+def _declares_null(node: object) -> bool:
+    if isinstance(node, dict):
+        types = node.get("type")
+        if node.get("nullable") is True or types == "null" or (isinstance(types, list) and "null" in types):
+            return True
+        return any(_declares_null(value) for value in node.values())
+    if isinstance(node, list):
+        return any(_declares_null(value) for value in node)
+    return False
+
+
+@pytest.mark.parametrize("path", FILES, ids=lambda p: p.name)
+def test_no_nullable_members(path: Path):
+    """The C# models write ``null`` for an optional member as "absent".
+
+    :func:`allotrope_gen.patch.csharp.omit_null_options` relies on it, like
+    the Java (``NON_NULL``), Python (``exclude_none``) and TypeScript models:
+    a nullable member would need its ``null`` written.  Revisit that patch
+    before declaring one.
+    """
+    schemas = yaml.safe_load(path.read_text(encoding="utf-8"))["components"]["schemas"]
+    assert [name for name, schema in schemas.items() if _declares_null(schema)] == []

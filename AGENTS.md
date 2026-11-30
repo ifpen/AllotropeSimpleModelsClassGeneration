@@ -313,7 +313,11 @@ gc.yaml ─────────────┴─ bundle_spec()  → target/
      kept (generator 7.23.0 bugs); doubles are written in their shortest round-trip form on
      every framework (.NET Framework wrote 17 digits); converters of `oneOf` primitive/object
      unions (`DateTimeValue`, `DateTimeStampValue`, `IntegerValue`, selected by
-     `schema.primitive_unions()`) are replaced because the generated ones wrote `{}`.
+     `schema.primitive_unions()`) are replaced because the generated ones wrote `{}`;
+     `null` given to an optional member (constructor or setter) omits it, as in the other
+     three languages, instead of throwing on write. Consumers then pass plain values and never
+     name a package's own `Option<T>`, so moving a class between packages doesn't break them.
+     It relies on no spec declaring a nullable member (`tests/test_spec_structure.py`).
 
    To add a patch: implement it in the language module, add a catalogue row, call it from the
    entry point(s), unit-test it in `tests/test_patch_<language>.py`, and cover its end-to-end
