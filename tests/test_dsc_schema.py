@@ -4,11 +4,25 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from allotrope_gen.config import COMMON_YAML_FILES
 from allotrope_gen.schema import load_yaml
 
 
 RESOURCES = Path(__file__).parents[1] / "src" / "main" / "resources"
 DSC_SCHEMA = RESOURCES / "dsc.yaml"
+
+
+def _spec_and_commons_schemas() -> dict[str, dict]:
+    """Return the DSC schemas with every commons schema, as written in the files.
+
+    Shared documents (device, profile setting, …) live in commons; their
+    unique names make one namespace possible.
+    """
+    return {
+        name: schema
+        for path in [*COMMON_YAML_FILES, DSC_SCHEMA]
+        for name, schema in load_yaml(path)["components"]["schemas"].items()
+    }
 
 
 def _local_references(node: object) -> set[str]:
@@ -57,7 +71,7 @@ def test_dsc_root_and_manifest_target_rec_2026_09() -> None:
 
 def test_dsc_model_covers_current_nested_measurement_hierarchy() -> None:
     """Assert the DSC document, measurement, device-control, and sample path."""
-    schemas = load_yaml(DSC_SCHEMA)["components"]["schemas"]
+    schemas = _spec_and_commons_schemas()
 
     aggregate = schemas["differentialScanningCalorimetryAggregateDocument"]
     assert aggregate["required"] == ["differential scanning calorimetry document"]
@@ -72,7 +86,7 @@ def test_dsc_model_covers_current_nested_measurement_hierarchy() -> None:
         name for name, schema in schemas.items()
         if "@index" in schema.get("required", [])
     ]
-    measurements = schemas["measurementAggregateDocument"]
+    measurements = schemas["DscMeasurementAggregateDocument"]
     assert measurements["required"] == ["measurement document"]
 
     measurement = schemas["DscMeasurementDocument"]
@@ -89,8 +103,8 @@ def test_dsc_model_covers_current_nested_measurement_hierarchy() -> None:
         "container state description",
         "sample identifier",
     ]
-    assert schemas["DscDeviceDocument"]["required"] == ["device type"]
-    assert schemas["DeviceControlDocument"]["required"] == ["device type"]
+    assert schemas["DeviceDocument"]["required"] == ["device type"]
+    assert schemas["DscDeviceControlDocument"]["required"] == ["device type"]
     assert schemas["ProfileSettingDocument"]["required"] == [
         "profile setting feature",
         "initial setting",
@@ -106,7 +120,7 @@ def test_dsc_model_covers_current_nested_measurement_hierarchy() -> None:
         "minimum": 1,
         "maximum": 2147483647,
     }
-    assert schemas["DeviceControlAggregateDocument"]["required"] == [
+    assert schemas["DscDeviceControlAggregateDocument"]["required"] == [
         "device control document"
     ]
     assert schemas["ProfileSettingAggregateDocument"]["required"] == [
@@ -144,8 +158,8 @@ def test_dsc_data_cube_is_flat_and_constrained_to_asm_shape() -> None:
 
 def test_dsc_quantity_properties_use_release_units() -> None:
     """Keep DSC temperature and heat-capacity quantities release-specific."""
-    schemas = load_yaml(DSC_SCHEMA)["components"]["schemas"]
-    device_control = schemas["DeviceControlDocument"]["properties"]
+    schemas = _spec_and_commons_schemas()
+    device_control = schemas["DscDeviceControlDocument"]["properties"]
     assert device_control["detector sampling rate setting"]["$ref"] == (
         "./common.yaml#/components/schemas/HertzQuantityValue"
     )

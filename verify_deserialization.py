@@ -52,7 +52,7 @@ sys.path.insert(0, str(ROOT))
 
 from allotrope_gen.asm import find_asm_repository
 from allotrope_gen.config import LANGUAGES, OUTPUT, SPECS, TYPESCRIPT_VERSION
-from allotrope_gen.schema import load_yaml, root_schema
+from allotrope_gen.schema import class_name, load_yaml, root_schema
 
 
 #: Example directory of each technique in the ASM checkout.
@@ -79,7 +79,6 @@ KNOWN_EXAMPLE_DEVIATIONS: dict[str, tuple[tuple[str, str, str], ...]] = {
          "the schema declares peak list only under processed data document[]"),
         ("chromatography column document", "chromatography column film thickness",
          "not a chromatography column document property in the schema"),
-        ("sample document", "description", "not a sample document property in the schema"),
         ("match result document", "InChiKey molecular structure",
          "misspelling of the declared 'InChIKey molecular structure'"),
         ("match result document", "peak identifier", "not a match result document property"),
@@ -595,6 +594,36 @@ def _verify_java(spec: str, output: Path, examples: list[Path], work: Path) -> b
     ) and check_roundtrips(examples, outputs)
 
 
+def _csharp_null_option_check(spec: str) -> str:
+    """Return C# statements checking that ``null`` omits an optional member.
+
+    ``csharp.omit_null_options``: given through a constructor or a setter, in
+    a spec class (the spec package's ``Option<T>``) and a commons class
+    (commons' ``Option<T>``); a value given afterwards is still written.  No
+    official example sets a member to ``null``, so the round trips can't show it.
+    """
+    device = f"{LANGUAGES['csharp'].package_fn(spec)}.Model.{class_name(spec)}DeviceSystemDocument"
+    system = f"{LANGUAGES['csharp'].commons_package}.Model.DataSystemDocument"
+    return (
+        f"var device = new {device}(brandName: null);\n"
+        "Omitted(JsonSerializer.Serialize(device, options), \"brand name\", \"spec constructor\");\n"
+        "device.BrandName = null;\n"
+        "Omitted(JsonSerializer.Serialize(device, options), \"brand name\", \"spec setter\");\n"
+        "device.BrandName = \"kept\";\n"
+        "if (!JsonSerializer.Serialize(device, options).Contains(\"\\\"brand name\\\"\"))\n"
+        "    throw new InvalidOperationException(\"brand name set after null was not written\");\n"
+        f"var system = new {system}(\"file\", \"instance\", softwareVersion: null);\n"
+        "Omitted(JsonSerializer.Serialize(system, options), \"software version\", \"commons constructor\");\n"
+        "system.SoftwareVersion = null;\n"
+        "Omitted(JsonSerializer.Serialize(system, options), \"software version\", \"commons setter\");\n"
+        "Console.WriteLine(\"null omits optional members\");\n"
+        "static void Omitted(string json, string member, string how)\n{\n"
+        "    if (json.Contains(\"\\\"\" + member + \"\\\"\"))\n"
+        "        throw new InvalidOperationException(member + \" set to null (\" + how + \") was written: \" + json);\n"
+        "}\n"
+    )
+
+
 def _verify_csharp(spec: str, output: Path, examples: list[Path], work: Path) -> bool:
     """Compile the spec project against the commons package and round-trip."""
     feed = commons_artifact("csharp")
@@ -623,7 +652,8 @@ def _verify_csharp(spec: str, output: Path, examples: list[Path], work: Path) ->
         "        ?? throw new InvalidOperationException(\"null model\");\n"
         "    File.WriteAllText(args[i + 1], JsonSerializer.Serialize(value, options));\n"
         f"    Console.WriteLine($\"Deserialized {{args[i]}} as {model}\");\n"
-        "}\n",
+        "}\n"
+        + _csharp_null_option_check(spec),
         encoding="utf-8",
     )
     (probe_dir / "Probe.csproj").write_text(

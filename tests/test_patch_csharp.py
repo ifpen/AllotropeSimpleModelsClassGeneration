@@ -19,6 +19,7 @@ from allotrope_gen.patch.csharp import (
     describe_package,
     guard_optional_enum_writes,
     keep_additional_properties,
+    omit_null_options,
     patch_doubles,
     patch_primitive_unions,
     register_commons_converters,
@@ -324,6 +325,69 @@ class TestPatchPrimitiveUnions:
         source.write_text(UNION.replace("JsonConverter<DateTimeStampValue>", "JsonConverter<Other>"), encoding="utf-8")
         with pytest.raises(PatchError):
             patch_primitive_unions(tmp_path, ["DateTimeStampValue"])
+
+
+_OPTION_CS = (
+    "    public struct Option<TType>\n    {\n"
+    "        public static implicit operator TType(Option<TType> option) => option.Value;\n\n"
+    "        public static implicit operator Option<TType>(TType value) => new Option<TType>(value);\n"
+    "    }\n"
+)
+_SETTERS_CS = (
+    "        public string BrandName { get { return this.BrandNameOption.Value; } "
+    "set { this.BrandNameOption = new Option<string>(value); } }\n"
+    "        public List<Peak> Peak { get { return this.PeakOption.Value; } "
+    "set { this.PeakOption = new Option<List<Peak>>(value); } }\n"
+    "        public string Required { get; set; }\n"
+)
+
+
+class TestOmitNullOptions:
+    def _project(self, root: Path, project: str = "Lib") -> Path:
+        model = _model_dir(root, project)
+        (model.parent / "Client").mkdir(exist_ok=True)
+        (model.parent / "Client" / "Option.cs").write_text(_OPTION_CS, encoding="utf-8")
+        (model / "Doc.cs").write_text(_SETTERS_CS, encoding="utf-8")
+        return model.parent
+
+    def test_null_converts_to_an_unset_option(self, tmp_path: Path):
+        project = self._project(tmp_path)
+        for _ in range(2):
+            omit_null_options(tmp_path)
+        option = (project / "Client" / "Option.cs").read_text(encoding="utf-8")
+        assert option.count("=> value == null ? default : new Option<TType>(value);") == 1
+        assert "=> option.Value;" in option  # the other conversion is unchanged
+
+    def test_setters_use_the_conversion(self, tmp_path: Path):
+        project = self._project(tmp_path)
+        for _ in range(2):
+            omit_null_options(tmp_path)
+        doc = (project / "Model" / "Doc.cs").read_text(encoding="utf-8")
+        assert "set { this.BrandNameOption = value; }" in doc
+        assert "set { this.PeakOption = value; }" in doc
+        assert "new Option<" not in doc
+        assert "public string Required { get; set; }" in doc
+
+    def test_test_projects_are_untouched(self, tmp_path: Path):
+        self._project(tmp_path)
+        test = self._project(tmp_path, "Lib.Test")
+        omit_null_options(tmp_path)
+        assert (test / "Client" / "Option.cs").read_text(encoding="utf-8") == _OPTION_CS
+
+    def test_unexpected_option_fails(self, tmp_path: Path):
+        project = self._project(tmp_path)
+        (project / "Client" / "Option.cs").write_text("public struct Option<TType> { }\n", encoding="utf-8")
+        with pytest.raises(PatchError):
+            omit_null_options(tmp_path)
+
+    def test_unexpected_setter_fails(self, tmp_path: Path):
+        project = self._project(tmp_path)
+        (project / "Model" / "Doc.cs").write_text(
+            "        public string A { set { this.AOption = new Option<string>(value); OnChanged(); } }\n",
+            encoding="utf-8",
+        )
+        with pytest.raises(PatchError):
+            omit_null_options(tmp_path)
 
 
 class TestDescribePackage:

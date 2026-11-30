@@ -37,6 +37,7 @@ COMMON_YAML_FILES: list[Path] = [
     RESOURCES / "common.yaml",
     RESOURCES / "datacube.yaml",
     RESOURCES / "core.yaml",
+    RESOURCES / "chromatography.yaml",
 ]
 
 #: Version of the merged commons OpenAPI document (``info.version``).

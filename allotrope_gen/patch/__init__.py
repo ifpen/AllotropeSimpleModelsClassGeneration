@@ -53,6 +53,9 @@ throw on serialization   specs
 -----------------------  ----------  --------------------------------------------------------
 ``additionalProperties`` commons +   C#: :func:`csharp.keep_additional_properties`
 are lost                 specs
+-----------------------  ----------  --------------------------------------------------------
+``null`` for an optional commons +   C#: :func:`csharp.omit_null_options`;
+member threw on write    specs       Java, Python, TypeScript: native (omitted)
 =======================  ==========  ========================================================
 
 Conventions
@@ -214,7 +217,8 @@ def patch_spec_output(
 
 
 def _patch_csharp_converters(output_dir: Path, namespace: str, targets: PatchTargets, dry_run: bool) -> None:
-    """Apply the C# converter fixes shared by commons and spec outputs."""
+    """Apply the C# model and converter fixes shared by commons and spec outputs."""
+    csharp.omit_null_options(output_dir, dry_run)
     csharp.guard_optional_enum_writes(output_dir, dry_run)
     csharp.keep_additional_properties(output_dir, dry_run)
     csharp.patch_primitive_unions(output_dir, targets.primitive_unions, dry_run)

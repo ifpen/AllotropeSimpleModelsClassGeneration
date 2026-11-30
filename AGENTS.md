@@ -23,7 +23,8 @@ npm, NuGet and PyPI use the unpadded form (`2026.9.0`). The bare NuGet id
 
 The pipeline splits schemas into two layers:
 
-- **Commons** — shared schemas defined in `common.yaml`, `datacube.yaml`, and `core.yaml`; published once as
+- **Commons** — shared schemas defined in `common.yaml`, `datacube.yaml`, `core.yaml`, and
+  `chromatography.yaml`; published once as
   a base package (e.g. `allotrope-models-commons`).
 - **Instrument specs** — one YAML file per instrument type (e.g. `gc.yaml`); each spec
   `$ref`s commons schemas via relative paths and is published as a separate package.
@@ -49,6 +50,7 @@ AllotropeSimpleModelsClassGeneration/
 │   ├── asm.py                     # External ASM checkout discovery
 │   ├── cli.py                     # Argument parsing and main orchestrator
 │   ├── command.py                 # Command generator arguments builder
+│   ├── coverage.py                # Spec members vs. official ASM schema members
 │   ├── config.py                  # Supported languages, specs, and filesystem config
 │   ├── patch/                     # Post-generation patches (catalogue in __init__.py)
 │   │   ├── __init__.py            # Catalogue + patch_commons_output / patch_spec_output
@@ -70,6 +72,7 @@ AllotropeSimpleModelsClassGeneration/
 │           ├── common.yaml        # Shared ASM schemas (QuantityValue, units…)
 │           ├── datacube.yaml      # Datacube-related shared schemas
 │           ├── core.yaml          # Shared ASM core and hierarchy models
+│           ├── chromatography.yaml # Documents shared by the official GC and LC schemas
 │           └── gc.yaml            # Gas Chromatography REC/2026/09 instrument spec
 ├── tests/                         # Unit/integration test suite
 │   ├── conftest.py                # Shared pytest fixtures
@@ -88,6 +91,7 @@ AllotropeSimpleModelsClassGeneration/
 │   ├── test_bundle.py             # Spec bundling / mapping classification tests
 │   ├── test_release.py            # CI publishing plan (release tags, pre-releases)
 │   ├── test_spec_structure.py     # Orphan schemas, ignored keywords, duplicate YAML keys
+│   ├── test_spec_coverage.py      # Every official schema member is modeled (ASM checkout)
 │   ├── test_verify_deserialization.py # Example round-trip helper tests
 │   ├── test_deserialization.py    # Full spec × language example matrix (toolchains + ASM)
 │   └── test_hplc_schema.py        # ASM-backed HPLC conformance tests
@@ -252,27 +256,31 @@ the host prerequisites above.
 ## Data-Flow Summary
 
 ```
-common.yaml ──┐
-datacube.yaml ─┤
-core.yaml ─────┘─ merged_commons_yaml() ──► openapi-generator ──► commons/{lang}/
-               │                                  (+ patch_commons_output())
-gc.yaml ────────┤─ bundle_spec()  → target/bundled-specs/gc.bundled.yaml
-                │   (local copies of reachable commons schemas; import +
-                │    schema mappings onto the commons package)
-                └──► openapi-generator ──► gc/{lang}/
+common.yaml ─────────┐
+datacube.yaml ───────┤
+core.yaml ───────────┤
+chromatography.yaml ─┴─ merged_commons_yaml() ──► openapi-generator ──► commons/{lang}/
+                     │                              (+ patch_commons_output())
+gc.yaml ─────────────┴─ bundle_spec()  → target/bundled-specs/gc.bundled.yaml
+                         (local copies of reachable commons schemas; import +
+                          schema mappings onto the commons package)
+                        ──► openapi-generator ──► gc/{lang}/
                                            (+ patch_spec_output(): commons dependency, …)
 ```
 
-1. **Commons merge** — `generate_commons()` merges `common.yaml` + `datacube.yaml` + `core.yaml` into a
+1. **Commons merge** — `generate_commons()` merges the `COMMON_YAML_FILES` of `config.py` into a
    single `commons-merged.yaml` (written under `target/`), then calls the generator once per
-   language. Schema name collisions between the two files are a hard error.
+   language. Schema name collisions between commons files are a hard error.
 2. **Spec generation** — `generate_specs()` bundles each instrument YAML with the commons
    schemas it reaches (`bundle_spec()`) and passes their names as both `--import-mappings` and
    `--schema-mappings`, so spec packages reference the commons classes instead of re-emitting
    them. Bundling is required: openapi-generator's OAS 3.1 parser dereferences external
    `./core.yaml#/...` refs *inline*, which silently defeats the mappings and re-emits every
    commons class under long path-derived names. Primitive aliases (e.g. `CoreTNamed`) are not
-   mapped because commons has no class for them. After generation the commons package is
+   mapped because commons has no class for them. A spec schema whose class name (camelized like
+   the generators, `schema.class_name`) equals that of any commons schema is a hard error: the
+   generators would resolve the name to either class (beta.3 GC's `processedDataDocument` vs.
+   commons `ProcessedDataDocument`). After generation the commons package is
    declared as a dependency (Maven dependency, NuGet `PackageReference`, npm peer dependency,
    Python requirement plus imports; the spec's parent `__init__.py` files are removed because
    they belong to commons). Before generation, missing inline-field descriptions are resolved
@@ -305,7 +313,11 @@ gc.yaml ────────┤─ bundle_spec()  → target/bundled-specs/g
      kept (generator 7.23.0 bugs); doubles are written in their shortest round-trip form on
      every framework (.NET Framework wrote 17 digits); converters of `oneOf` primitive/object
      unions (`DateTimeValue`, `DateTimeStampValue`, `IntegerValue`, selected by
-     `schema.primitive_unions()`) are replaced because the generated ones wrote `{}`.
+     `schema.primitive_unions()`) are replaced because the generated ones wrote `{}`;
+     `null` given to an optional member (constructor or setter) omits it, as in the other
+     three languages, instead of throwing on write. Consumers then pass plain values and never
+     name a package's own `Option<T>`, so moving a class between packages doesn't break them.
+     It relies on no spec declaring a nullable member (`tests/test_spec_structure.py`).
 
    To add a patch: implement it in the language module, add a catalogue row, call it from the
    entry point(s), unit-test it in `tests/test_patch_<language>.py`, and cover its end-to-end
@@ -321,6 +333,12 @@ primitive/object unions).
 Members of official examples that the official schema does not declare at that location are
 not modeled; list them with a reason in `KNOWN_EXAMPLE_DEVIATIONS` instead.
 
+The examples use only part of each schema, so `tests/test_spec_coverage.py` also compares
+member names: every member declared by the official schema of the spec's `$asm.manifest`
+(read from the ASM checkout) must be reachable from the spec root, and no
+`KNOWN_EXAMPLE_DEVIATIONS` entry may name a declared member. It also enforces the
+one-schema-per-official-definition rule (ASM Modeling Principles, 2).
+
 ---
 
 ## Adding a New Instrument Spec
@@ -335,7 +353,10 @@ not modeled; list them with a reason in `KNOWN_EXAMPLE_DEVIATIONS` instead.
    ```
 3. Update the CI matrix lists in `.github/workflows/generate.yml` — search for
    `# keep in sync with SPECS in allotrope_gen/config.py` and add the new spec key to every list.
-4. Run `python generate.py --specs hplc --dry-run` to validate the command output before
+4. Reference the commons schema for every document whose official definition is already
+   modeled (ASM Modeling Principles, 2); write spec schemas only for the technique's own
+   definitions. Done when `uv run pytest tests/test_spec_coverage.py` passes.
+5. Run `python generate.py --specs hplc --dry-run` to validate the command output before
    committing.
 
 ---
@@ -350,9 +371,11 @@ not modeled; list them with a reason in `KNOWN_EXAMPLE_DEVIATIONS` instead.
 
 ## Adding a New Common Schema
 
-Add the schema to `common.yaml`, `datacube.yaml`, or `core.yaml`. It will automatically be included in
-the commons package. If the same name appears in both files with different content, generation
-will **fail with an error** — resolve the collision manually.
+Add the schema to `common.yaml`, `datacube.yaml`, `core.yaml` (definitions of the ASM core and
+hierarchy schemas, shared by every technique) or `chromatography.yaml` (definitions the official
+GC and LC schemas share). A new brick is a new entry in `COMMON_YAML_FILES` of `config.py`. Every
+commons file is included in the commons package. If the same name appears in two files with
+different content, generation will **fail with an error** — resolve the collision manually.
 
 ---
 
@@ -441,9 +464,8 @@ renaming the workflow file breaks publishing until the policy is updated.
 
 - Specs must be valid **OpenAPI 3.1** documents.
 - Cross-file references to commons must use the relative form:
-  `$ref: './common.yaml#/components/schemas/Foo'`
-  or `$ref: './datacube.yaml#/components/schemas/Foo'` or
-  `$ref: './core.yaml#/components/schemas/Foo'`.
+  `$ref: './<brick>.yaml#/components/schemas/Foo'`, where `<brick>` is one of the
+  `COMMON_YAML_FILES` (`common`, `datacube`, `core`, `chromatography`).
 - Do not inline commons schemas inside instrument specs; always `$ref` them.
 - All schemas should be defined under `components/schemas`; inline schemas in `paths`
   are not used by this pipeline.
@@ -499,8 +521,32 @@ specifications are modeled. They complement (but do not override) the orchestrat
 
 2. **OpenAPI file organisation**
    - All specs live under `src/main/resources/`.
-   - Commons bricks (`common.yaml`, `datacube.yaml`, `core.yaml`) hold shared components. Prefer enriching
-     these files rather than duplicating structures in instrument specs.
+   - **One official definition, one schema.** The official technique schemas take most documents
+     (`data system document`, `device document`, `peak` …) from shared ASM schemas (hierarchy,
+     core, chromatography detectors). The *definition* at a member is the set of official
+     members below it, read from the embedded schema in the ASM checkout. When another spec or
+     commons already models that definition, `$ref` that schema; when a spec copy exists, move
+     it to the commons brick matching its ASM origin. Compare official definitions, not YAML:
+     identical YAML can hide different definitions (GC's device system document matches LC's
+     only through a legacy `pump model number`), and a superset schema accepts members the
+     official schema lacks. A definition specific to one technique stays in its spec.
+     `tests/test_spec_coverage.py` fails when one definition has several schemas, or one schema
+     stands for several definitions.
+   - **One class name, one schema, one package.** A class name is the official member name in
+     PascalCase, and its prefix tells which package it comes from, so no two packages export
+     the same name:
+     - `core.yaml`: no prefix, the ASM core definition (`ProcessedDataDocument`, `Log`);
+     - `chromatography.yaml`: `Chromatography` (`ChromatographyPeak`), or `Chromatogram` for
+       the chromatogram cube classes;
+     - `datacube.yaml`: `Asm` (`AsmDatacube`); `common.yaml`: value classes (`QuantityValue`);
+     - a spec: its `SPECS` key (`GcSampleDocument`, `HplcLog`, `DscPeak`), except the
+       documents whose official name already names the technique
+       (`GasChromatographySimpleModel`, `LiquidChromatographyDocument`).
+
+     `tests/test_spec_structure.py` checks the prefixes; generation fails when a spec class
+     takes a commons class name (`bundle_spec`).
+   - Renaming or moving a published class is a breaking change: refactor before the final
+     release of a version (pre-releases may change), never after (principle 4).
    - Instrument specs (e.g. `gc.yaml`, `dsc.yaml`) should remain focused on a single
      analytical technique and reference commons via `$ref`.
 
@@ -583,6 +629,16 @@ specifications are modeled. They complement (but do not override) the orchestrat
   neither (issue #16). Check what a package's *built* output imports and depends on, not
   only its model files. The models are not types only: each enum is also a runtime constant
   (`SecondsQuantityValue.UnitEnum.S`) that consumers use.
+- 2026-11-30 - A spec rewrite can lose members without any check failing: the official examples
+  only use part of each schema, and a wrong `KNOWN_EXAMPLE_DEVIATIONS` entry ("not a sample
+  document property") hid the GC sample `description` (issue #21). Check a spec against the
+  whole official schema with `tests/test_spec_coverage.py`, and look a member up in the
+  embedded schema (core hierarchy included) before calling it undeclared.
+- 2026-11-30 - GC, LC and DSC each modeled their own copy of 17 documents that the official
+  schemas define once (data system, device, peak, device control …), so every package
+  published its own class for the same data, and GC reused its peak-list processed data
+  where the core one belongs. Diffing the specs' YAML misses this; compare the official
+  definitions (`tests/test_spec_coverage.py`).
 
 ## License
 

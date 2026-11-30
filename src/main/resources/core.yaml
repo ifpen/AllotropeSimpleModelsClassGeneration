@@ -5,36 +5,36 @@ info:
   description: Shared root-reachable core model components used by instrument specifications.
 components:
   schemas:
-    CoreCustomInformationAggregateDocument:
+    CustomInformationAggregateDocument:
       type: object
       properties:
         custom information document:
           type: array
           items:
-            $ref: '#/components/schemas/CoreCustomInformationDocument'
+            $ref: '#/components/schemas/CustomInformationDocument'
       required:
       - custom information document
-    CoreCalculatedDataAggregateDocument:
+    CalculatedDataAggregateDocument:
       type: object
       properties:
         calculated data document:
           type: array
           minItems: 1
           items:
-            $ref: '#/components/schemas/CoreCalculatedDataDocument'
+            $ref: '#/components/schemas/CalculatedDataDocument'
       required:
       - calculated data document
-    CoreDataSourceAggregateDocument:
+    DataSourceAggregateDocument:
       type: object
       properties:
         data source document:
           type: array
           minItems: 1
           items:
-            $ref: '#/components/schemas/CoreDataSourceDocument'
+            $ref: '#/components/schemas/DataSourceDocument'
       required:
       - data source document
-    CoreElectronicProjectRecord:
+    ElectronicProjectRecord:
       type: object
       properties:
         description:
@@ -52,7 +52,7 @@ components:
           description: "An UNC path is a file path for a file location in a network that is specified by the universal naming convention. [Allotrope]"
           type: string
         custom information aggregate document:
-          $ref: '#/components/schemas/CoreCustomInformationAggregateDocument'
+          $ref: '#/components/schemas/CustomInformationAggregateDocument'
         end time:
           $ref: ./common.yaml#/components/schemas/DateTimeValue
         file name:
@@ -77,21 +77,21 @@ components:
           type: string
       required:
       - written name
-    CoreElectronicSignatureAggregateDocument:
+    ElectronicSignatureAggregateDocument:
       type: object
       properties:
         electronic signature document:
           type: array
           minItems: 0
           items:
-            $ref: '#/components/schemas/CoreElectronicSignatureDocument'
-    CoreProcessedDataAggregateDocument:
+            $ref: '#/components/schemas/ElectronicSignatureDocument'
+    ProcessedDataAggregateDocument:
       type: object
       properties:
         custom information aggregate document:
-          $ref: '#/components/schemas/CoreCustomInformationAggregateDocument'
+          $ref: '#/components/schemas/CustomInformationAggregateDocument'
         electronic project record:
-          $ref: '#/components/schemas/CoreElectronicProjectRecord'
+          $ref: '#/components/schemas/ElectronicProjectRecord'
         processed data document:
           type: array
           minItems: 1
@@ -99,50 +99,50 @@ components:
             $ref: '#/components/schemas/ProcessedDataDocument'
       required:
       - processed data document
-    CoreMatchResultAggregateDocument:
+    MatchResultAggregateDocument:
       type: object
       properties:
         match result document:
           type: array
           items:
             $ref: '#/components/schemas/MatchResultDocument'
-    CoreStatisticsAggregateDocument:
+    StatisticsAggregateDocument:
       type: object
       properties:
         statistics document:
           type: array
           items:
-            $ref: '#/components/schemas/CoreStatisticsDocument'
-    CoreLog:
+            $ref: '#/components/schemas/StatisticsDocument'
+    Log:
       type: object
       properties:
         custom information aggregate document:
-          $ref: '#/components/schemas/CoreCustomInformationAggregateDocument'
+          $ref: '#/components/schemas/CustomInformationAggregateDocument'
         log entry:
           type: array
           minItems: 0
           items:
-            $ref: '#/components/schemas/CoreLogEntry'
-    CoreErrorAggregateDocument:
+            $ref: '#/components/schemas/LogEntry'
+    ErrorAggregateDocument:
       type: object
       properties:
         error document:
           type: array
           minItems: 0
           items:
-            $ref: '#/components/schemas/CoreErrorDocument'
-    CoreImageAggregateDocument:
+            $ref: '#/components/schemas/ErrorDocument'
+    ImageAggregateDocument:
       type: object
       properties:
         image document:
           type: array
           minItems: 0
           items:
-            $ref: '#/components/schemas/CoreImageDocument'
+            $ref: '#/components/schemas/ImageDocument'
     CoreTNamed:
       type: string
       description: A reference to an arbitrary RDF resource identified by a SKOS preferred label. The label MUST be unique.
-    CoreCustomInformationDocument:
+    CustomInformationDocument:
       type: object
       description: >-
         Flat custom-information datum model. Datum alternatives are optional independent
@@ -174,7 +174,7 @@ components:
           type: boolean
       required:
       - datum label
-    CoreCalculatedDataDocument:
+    CalculatedDataDocument:
       type: object
       properties:
         calculated data identifier:
@@ -186,9 +186,9 @@ components:
         calculation description:
           type: string
         data source aggregate document:
-          $ref: '#/components/schemas/CoreDataSourceAggregateDocument'
+          $ref: '#/components/schemas/DataSourceAggregateDocument'
         electronic project record:
-          $ref: '#/components/schemas/CoreElectronicProjectRecord'
+          $ref: '#/components/schemas/ElectronicProjectRecord'
         '@index':
           type: integer
           minimum: 1
@@ -196,7 +196,7 @@ components:
       required:
       - calculated data name
       - calculated result
-    CoreDataSourceDocument:
+    DataSourceDocument:
       type: object
       properties:
         data source feature:
@@ -209,7 +209,7 @@ components:
           maximum: 2147483647
       required:
       - data source identifier
-    CoreElectronicSignatureDocument:
+    ElectronicSignatureDocument:
       type: object
       properties:
         account identifier:
@@ -237,7 +237,7 @@ components:
       - personal name
       - signature role type
       - time
-    CoreStatisticsDocument:
+    StatisticsDocument:
       type: object
       properties:
         statistical feature:
@@ -451,13 +451,13 @@ components:
           - yield stress
       required:
       - statistical feature
-    CoreLogEntry:
+    LogEntry:
       type: object
       properties:
         author:
           type: string
         custom information aggregate document:
-          $ref: '#/components/schemas/CoreCustomInformationAggregateDocument'
+          $ref: '#/components/schemas/CustomInformationAggregateDocument'
         elapsed time:
           $ref: ./common.yaml#/components/schemas/MinutesQuantityValue
         identifier:
@@ -468,12 +468,10 @@ components:
           type: string
         scalar timestamp datum:
           $ref: ./common.yaml#/components/schemas/DateTimeValue
-        elapsed volume:
-          $ref: ./common.yaml#/components/schemas/MillilitersQuantityValue
       required:
       - observation
       - scalar timestamp datum
-    CoreErrorDocument:
+    ErrorDocument:
       type: object
       properties:
         error:
@@ -482,7 +480,7 @@ components:
           type: string
       required:
       - error
-    CoreImageDocument:
+    ImageDocument:
       type: object
       properties:
         experimental data identifier:
@@ -493,21 +491,21 @@ components:
       type: object
       properties:
         calculated data aggregate document:
-          $ref: '#/components/schemas/CoreCalculatedDataAggregateDocument'
+          $ref: '#/components/schemas/CalculatedDataAggregateDocument'
         custom information aggregate document:
-          $ref: '#/components/schemas/CoreCustomInformationAggregateDocument'
+          $ref: '#/components/schemas/CustomInformationAggregateDocument'
         data processing document:
           $ref: '#/components/schemas/DataProcessingDocument'
         data source aggregate document:
-          $ref: '#/components/schemas/CoreDataSourceAggregateDocument'
+          $ref: '#/components/schemas/DataSourceAggregateDocument'
         description:
           type: string
         electronic project record:
-          $ref: '#/components/schemas/CoreElectronicProjectRecord'
+          $ref: '#/components/schemas/ElectronicProjectRecord'
         group identifier:
           type: string
         match result aggregate document:
-          $ref: '#/components/schemas/CoreMatchResultAggregateDocument'
+          $ref: '#/components/schemas/MatchResultAggregateDocument'
         processed data identifier:
           type: string
         '@index':
@@ -593,3 +591,149 @@ components:
           type: string
       required:
       - written name
+    DataSystemDocument:
+      type: object
+      properties:
+        ASM conversion time:
+          $ref: ./common.yaml#/components/schemas/DateTimeValue
+        ASM converter name:
+          description: An ASM converter name is a written name of some software used to convert data into the Allotrope Simple Model format. [Allotrope]
+          type: string
+        ASM converter version:
+          description: An ASM converter version is a software version specifying the version of an ASM converter used to convert data into the Allotrope Simple Model format. [Allotrope]
+          type: string
+        ASM file identifier:
+          description: An ASM file identifier is an identifier that identifies some ASM file. [Allotrope]
+          type: string
+        UNC path:
+          description: An UNC path is a file path for a file location in a network that is specified by the universal naming convention. [Allotrope]
+          type: string
+        custom information aggregate document:
+          $ref: '#/components/schemas/CustomInformationAggregateDocument'
+        data system instance identifier:
+          description: A data system instance identifier is an identifier that identifies an instance of some data system. [Allotrope]
+          type: string
+        database primary key:
+          description: A database primary key is an identifier of a database record. [Allotrope]
+          type: string
+        file name:
+          description: A file name is a name that denotes a file in a file system. It is a local identifier in the scope of the folder the file is located. [Allotrope]
+          type: string
+        software name:
+          description: A software name is a name of some software. [Allotrope]
+          type: string
+        software version:
+          description: A version number that identifies software. [Allotrope]
+          type: string
+      required:
+      - ASM file identifier
+      - data system instance identifier
+    DeviceDocument:
+      type: object
+      properties:
+        brand name:
+          description: A brand name is a marketed name given by a maker of a product to a product or class of products, especially a trademark. [Allotrope]
+          type: string
+        custom information aggregate document:
+          $ref: '#/components/schemas/CustomInformationAggregateDocument'
+        device identifier:
+          description: A device identifier is an identifier that identifies some device. [Allotrope]
+          type: string
+        device type:
+          description: A device type is a classification datum that classifies the type of device used. [Allotrope]
+          type: string
+        equipment serial number:
+          description: Equipment serial number is a serial number that identifies an equipment used in the measuring by its serial number. [Allotrope]
+          type: string
+        firmware version:
+          description: A firmware version is a version number that identifies the firmware of a device. [Allotrope]
+          type: string
+        model number:
+          description: A model number is an information content entity specifically borne by catalogs, design specifications, advertising materials, inventory systems and similar that is about manufactured objects of the same class. The model number is an alternative term for the class. [IAO]
+          type: string
+        product manufacturer:
+          description: A product manufacturer is a symbol that denotes the organizational entity manufacturing some entity with a product role (economic). [Allotrope]
+          type: string
+        written name:
+          description: A textual entity that denotes a particular in reality. [IAO]
+          type: string
+        '@index':
+          type: integer
+          minimum: 1
+          maximum: 2147483647
+      required:
+      - device type
+    DiagnosticTraceAggregateDocument:
+      type: object
+      properties:
+        custom information aggregate document:
+          $ref: '#/components/schemas/CustomInformationAggregateDocument'
+        diagnostic trace document:
+          description: A diagnostic trace document is a document that encapsulates the information associated with a diagnostic trace. [Allotrope]
+          type: array
+          minItems: 0
+          items:
+            $ref: '#/components/schemas/DiagnosticTraceDocument'
+    DiagnosticTraceDocument:
+      type: object
+      properties:
+        custom information aggregate document:
+          $ref: '#/components/schemas/CustomInformationAggregateDocument'
+        data cube:
+          $ref: ./datacube.yaml#/components/schemas/AsmDatacube
+        description:
+          description: A description is a proposition about an existing entity. [Allotrope]
+          type: string
+      required:
+      - description
+      # Official schema: any member whose name ends with "data cube" is a datacube
+      # (e.g. "pH data cube"); the common "data cube" is declared explicitly.
+      additionalProperties:
+        $ref: ./datacube.yaml#/components/schemas/AsmDatacube
+    ProfileSettingAggregateDocument:
+      type: object
+      properties:
+        custom information aggregate document:
+          $ref: '#/components/schemas/CustomInformationAggregateDocument'
+        profile setting document:
+          description: A profile setting document is a document that encompasses the information associated with some profile setting. [Allotrope]
+          type: array
+          minItems: 1
+          items:
+            $ref: '#/components/schemas/ProfileSettingDocument'
+      required:
+      - profile setting document
+    ProfileSettingDocument:
+      type: object
+      properties:
+        control setting identifier:
+          description: A control setting identifier is an identifier that identifies some control setting. [Allotrope]
+          type: string
+        custom information aggregate document:
+          $ref: '#/components/schemas/CustomInformationAggregateDocument'
+        description:
+          description: A description is a proposition about an existing entity. [Allotrope]
+          type: string
+        duration setting:
+          $ref: ./common.yaml#/components/schemas/SecondsQuantityValue
+        end time setting:
+          $ref: ./common.yaml#/components/schemas/QuantityValue
+        final setting:
+          $ref: ./common.yaml#/components/schemas/QuantityValue
+        initial setting:
+          $ref: ./common.yaml#/components/schemas/QuantityValue
+        profile setting feature:
+          description: A profile setting feature is a facet that defines the feature with the role of a description or classification of a property, characteristic or facet of some data with the contextual role of a setting datum. [Allotrope]
+          type: string
+        rate setting:
+          $ref: ./common.yaml#/components/schemas/QuantityValue
+        start time setting:
+          $ref: ./common.yaml#/components/schemas/QuantityValue
+        '@index':
+          type: integer
+          minimum: 1
+          maximum: 2147483647
+      required:
+      - profile setting feature
+      - initial setting
+      - final setting

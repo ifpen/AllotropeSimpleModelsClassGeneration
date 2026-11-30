@@ -30,12 +30,16 @@ Function                            Problem fixed
                                     ``DateTimeStampValue``, ``IntegerValue``) were written
                                     as ``{}`` and could not read the primitive form
                                     (issue #12).
+:func:`omit_null_options`           An optional member given ``null`` (constructor or
+                                    setter) was set to ``null`` and threw "Property is not
+                                    nullable" when written; consumers wrapped every value
+                                    in their package's own ``Option<T>``.
 ==================================  =======================================================
 
 Generated C# layout assumed by the patches: one project per package under
 ``src/<Namespace>/`` (plus a ``<Namespace>.Test`` project that is never
 patched), models in ``Model/<Class>.cs`` with the converter in the same file,
-and ``Client/HostConfiguration.cs``.
+``Client/HostConfiguration.cs`` and ``Client/Option.cs``.
 """
 
 from __future__ import annotations
@@ -563,3 +567,58 @@ def patch_primitive_unions(output_dir: Path, unions: list[str], dry_run: bool = 
             patched += 1
             write_text(source, text, dry_run)
     report("csharp patch", f"{patched} primitive/object union converter(s) replaced")
+
+
+# ---------------------------------------------------------------------------
+# null optional members
+# ---------------------------------------------------------------------------
+
+_OPTION_FROM_VALUE = (
+    "        public static implicit operator Option<TType>(TType value) => new Option<TType>(value);\n"
+)
+_OPTION_FROM_VALUE_PATCHED = (
+    "        // allotrope_gen: null is an unset option, as Java, Python and TypeScript omit null members.\n"
+    "        public static implicit operator Option<TType>(TType value) => value == null ? default : new Option<TType>(value);\n"
+)
+_OPTION_SETTER = re.compile(r"set \{ this\.(\w+Option) = new Option<[^\n]*?>\(value\); \}")
+_OPTION_ASSIGNMENT = re.compile(r"Option = new Option<[^\n]*?>\(value\)")
+
+
+def omit_null_options(output_dir: Path, dry_run: bool = False) -> None:
+    """Make ``null`` given to an optional member mean "absent".
+
+    The generated ``Option<T>`` turned an implicit ``null`` into a *set*
+    option holding ``null``, which the converters reject when writing ("Property
+    is not nullable"): no spec declares a nullable member.  Consumers therefore
+    wrapped every optional value in their package's own ``Option<T>``, which
+    stops compiling as soon as the class moves to another package (each
+    package has its own ``Option<T>``, and C# chains one user-defined
+    conversion only).  The implicit conversion now returns an unset option for
+    ``null``, and property setters use it instead of the constructor, so
+    ``new Model(member: null)`` and ``model.Member = null`` both omit the
+    member, like the Java, Python and TypeScript models.  An explicit
+    ``new Option<T>(null)`` is still a set ``null``.
+
+    Raises:
+        PatchError: If ``Client/Option.cs`` or an optional setter no longer has
+            the expected shape.
+    """
+    setters = 0
+    for project in projects(output_dir):
+        option = project / "Client" / "Option.cs"
+        if not option.is_file():
+            raise PatchError(f"{option}: missing")
+        text = option.read_text(encoding="utf-8")
+        if _OPTION_FROM_VALUE_PATCHED not in text:
+            if text.count(_OPTION_FROM_VALUE) != 1:
+                raise PatchError(f"{option}: implicit conversion to Option<TType> has an unexpected shape")
+            write_text(option, text.replace(_OPTION_FROM_VALUE, _OPTION_FROM_VALUE_PATCHED), dry_run)
+        for source in sorted((project / "Model").glob("*.cs")):
+            text = source.read_text(encoding="utf-8")
+            new_text, count = _OPTION_SETTER.subn(r"set { this.\1 = value; }", text)
+            if _OPTION_ASSIGNMENT.search(new_text):
+                raise PatchError(f"{source}: optional setter has an unexpected shape")
+            if count:
+                setters += count
+                write_text(source, new_text, dry_run)
+    report("csharp patch", f"null omits optional members ({setters} setter(s))")

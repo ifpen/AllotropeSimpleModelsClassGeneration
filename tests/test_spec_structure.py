@@ -15,6 +15,7 @@ import yaml
 from yaml.constructor import ConstructorError
 
 from allotrope_gen.config import COMMON_YAML_FILES, RESOURCES, SPECS
+from allotrope_gen.schema import class_name, generates_model, root_schema
 
 _REF = re.compile(r"^(?:\./([\w-]+\.yaml))?#/components/schemas/([\w-]+)$")
 FILES: list[Path] = [*COMMON_YAML_FILES, *SPECS.values()]
@@ -142,14 +143,16 @@ def test_no_untyped_properties(path: Path):
     assert untyped == []
 
 
-@pytest.mark.parametrize("path", [*SPECS.values()], ids=lambda p: p.name)
-def test_diagnostic_traces_keep_named_data_cubes(path: Path):
+def test_diagnostic_traces_keep_named_data_cubes():
     """Official ``patternProperties: "data cube$"``: named cubes are additional properties."""
-    schemas = yaml.safe_load(path.read_text(encoding="utf-8"))["components"]["schemas"]
-    traces = [name for name in schemas if name.lower().endswith("diagnostictracedocument")]
-    assert traces, f"no diagnostic trace document in {path.name}"
-    for name in traces:
-        trace = schemas[name]
+    traces = [
+        schema
+        for schemas in _schemas().values()
+        for name, schema in schemas.items()
+        if name.lower().endswith("diagnostictracedocument")
+    ]
+    assert traces, "no diagnostic trace document"
+    for trace in traces:
         assert trace["properties"]["description"]["type"] == "string"
         assert trace["properties"]["data cube"]["$ref"].endswith("/AsmDatacube")
         assert trace["additionalProperties"]["$ref"].endswith("/AsmDatacube")
@@ -166,3 +169,56 @@ def test_no_stray_openapi_files():
     known = {path.name for path in FILES}
     stray = sorted(p.name for p in RESOURCES.glob("*.yaml") if p.name not in known)
     assert stray == []
+
+
+#: Class-name prefix of each commons file (AGENTS.md, ASM Modeling Principles 2).
+_COMMONS_PREFIXES: dict[str, tuple[str, ...]] = {
+    "datacube.yaml": ("Asm",),
+    "chromatography.yaml": ("Chromatography", "Chromatogram"),
+}
+
+
+@pytest.mark.parametrize("path", FILES, ids=lambda p: p.name)
+def test_class_names_tell_their_package(path: Path):
+    """The prefix of a class tells its package, so no two packages share a name.
+
+    Consumers of several techniques (LabVision reads GC and HPLC) import
+    ``GcSampleDocument`` and ``HplcSampleDocument`` side by side.  Core
+    classes have no prefix; aliases generate no class and are not checked.
+    """
+    schemas = yaml.safe_load(path.read_text(encoding="utf-8"))["components"]["schemas"]
+    classes = [class_name(name) for name, schema in schemas.items() if generates_model(schema)]
+    spec = next((key for key, spec_path in SPECS.items() if spec_path == path), None)
+    if spec is not None:
+        technique = root_schema(schemas)[0].removesuffix("SimpleModel")
+        prefixes: tuple[str, ...] = (class_name(spec), technique)
+    elif path.name == "core.yaml":
+        assert not [name for name in classes if name.startswith("Core")]
+        return
+    else:
+        prefixes = _COMMONS_PREFIXES.get(path.name, ("",))
+    assert [name for name in classes if not name.startswith(prefixes)] == []
+
+
+def _declares_null(node: object) -> bool:
+    if isinstance(node, dict):
+        types = node.get("type")
+        if node.get("nullable") is True or types == "null" or (isinstance(types, list) and "null" in types):
+            return True
+        return any(_declares_null(value) for value in node.values())
+    if isinstance(node, list):
+        return any(_declares_null(value) for value in node)
+    return False
+
+
+@pytest.mark.parametrize("path", FILES, ids=lambda p: p.name)
+def test_no_nullable_members(path: Path):
+    """The C# models write ``null`` for an optional member as "absent".
+
+    :func:`allotrope_gen.patch.csharp.omit_null_options` relies on it, like
+    the Java (``NON_NULL``), Python (``exclude_none``) and TypeScript models:
+    a nullable member would need its ``null`` written.  Revisit that patch
+    before declaring one.
+    """
+    schemas = yaml.safe_load(path.read_text(encoding="utf-8"))["components"]["schemas"]
+    assert [name for name, schema in schemas.items() if _declares_null(schema)] == []

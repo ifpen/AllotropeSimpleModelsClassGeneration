@@ -1,0 +1,376 @@
+openapi: 3.1.0
+info:
+  title: ASM Chromatography Schemas
+  version: 2026.09.0
+  description: >-
+    Components that the official REC/2026/09 gas and liquid chromatography
+    schemas define identically (shared ASM chromatography detector and
+    processing definitions).
+components:
+  schemas:
+    ChromatographyDeviceControlAggregateDocument:
+      type: object
+      properties:
+        custom information aggregate document:
+          $ref: ./core.yaml#/components/schemas/CustomInformationAggregateDocument
+        device control document:
+          description: A device control document is a document that encompasses the information associated with control of a device. [Allotrope]
+          type: array
+          minItems: 1
+          items:
+            $ref: '#/components/schemas/ChromatographyDeviceControlDocument'
+      required:
+      - device control document
+    ChromatographyDeviceControlDocument:
+      type: object
+      properties:
+        brand name:
+          description: A brand name is a marketed name given by a maker of a product to a product or class of products, especially a trademark. [Allotrope]
+          type: string
+        custom information aggregate document:
+          $ref: ./core.yaml#/components/schemas/CustomInformationAggregateDocument
+        detection duration setting:
+          $ref: ./common.yaml#/components/schemas/SecondsQuantityValue
+        detection type:
+          description: A detection type is a classification datum that classifies the type of detection performed by the detector.. [Allotrope]
+          type: string
+        detector bandwidth setting:
+          $ref: ./common.yaml#/components/schemas/NanometersQuantityValue
+        detector offset setting:
+          $ref: ./common.yaml#/components/schemas/QuantityValue
+        detector relative offset setting:
+          $ref: ./common.yaml#/components/schemas/SecondsQuantityValue
+        detector sampling rate setting:
+          $ref: ./common.yaml#/components/schemas/HertzQuantityValue
+        detector wavelength setting:
+          $ref: ./common.yaml#/components/schemas/NanometersQuantityValue
+        device identifier:
+          description: A device identifier is an identifier that identifies some device. [Allotrope]
+          type: string
+        device type:
+          description: A device type is a classification datum that classifies the type of device used. [Allotrope]
+          type: string
+        duration setting:
+          $ref: ./common.yaml#/components/schemas/SecondsQuantityValue
+        electronic absorbance bandwidth setting:
+          $ref: ./common.yaml#/components/schemas/NanometersQuantityValue
+        electronic absorbance reference bandwidth setting:
+          $ref: ./common.yaml#/components/schemas/NanometersQuantityValue
+        electronic absorbance reference wavelength setting:
+          $ref: ./common.yaml#/components/schemas/NanometersQuantityValue
+        electronic absorbance wavelength setting:
+          $ref: ./common.yaml#/components/schemas/NanometersQuantityValue
+        equipment serial number:
+          description: Equipment serial number is a serial number that identifies an equipment used in the measuring by its serial number. [Allotrope]
+          type: string
+        excitation bandwidth setting:
+          $ref: ./common.yaml#/components/schemas/NanometersQuantityValue
+        excitation wavelength setting:
+          $ref: ./common.yaml#/components/schemas/NanometersQuantityValue
+        firmware version:
+          description: A firmware version is a version number that identifies the firmware of a device. [Allotrope]
+          type: string
+        m/z maximum setting:
+          $ref: ./common.yaml#/components/schemas/MassToChargeQuantityValue
+        m/z minimum setting:
+          $ref: ./common.yaml#/components/schemas/MassToChargeQuantityValue
+        measurement mode setting:
+          description: A measurement mode setting is a control setting that specifies the measurement mode of some measurement process. [Allotrope]
+          type: string
+        model number:
+          description: A model number is an information content entity specifically borne by catalogs, design specifications, advertising materials, inventory systems and similar that is about manufactured objects of the same class. The model number is an alternative term for the class. [IAO]
+          type: string
+        number of scans setting:
+          $ref: ./common.yaml#/components/schemas/CountsQuantityValue
+        polarity setting:
+          $ref: ./core.yaml#/components/schemas/CoreTNamed
+        polarization orientation setting:
+          $ref: ./core.yaml#/components/schemas/CoreTNamed
+        product manufacturer:
+          description: A product manufacturer is a symbol that denotes the organizational entity manufacturing some entity with a product role (economic). [Allotrope]
+          type: string
+        profile setting aggregate document:
+          $ref: ./core.yaml#/components/schemas/ProfileSettingAggregateDocument
+        read interval setting:
+          $ref: ./common.yaml#/components/schemas/SecondsQuantityValue
+        total measurement time setting:
+          $ref: ./common.yaml#/components/schemas/SecondsQuantityValue
+        '@index':
+          type: integer
+          minimum: 1
+          maximum: 2147483647
+      required:
+      - device type
+    ChromatographySampleIntroductionDocument:
+      type: object
+      properties:
+        flow rate setting:
+          $ref: ./common.yaml#/components/schemas/MillilitersPerMinuteQuantityValue
+        laser firing frequency setting:
+          $ref: ./common.yaml#/components/schemas/HertzQuantityValue
+        sample introduction description:
+          description: A sample introduction description is a description that describes the process of sample introduction. [Allotrope]
+          type: string
+        sample introduction medium:
+          description: A sample introduction medium designates the material type that is used as medium (role) in a sample introduction process in a measurement. [Allotrope]
+          type: string
+        sample introduction mode setting:
+          description: A sample introduction mode setting is a control setting that specifies the type of sample introduction process to be used, which is the process of loading the sample into a system. [Allotrope]
+          type: string
+      required:
+      - sample introduction mode setting
+      - sample introduction medium
+    ChromatographyDataProcessingAggregateDocument:
+      type: object
+      properties:
+        data processing document:
+          description: A data processing document is a document that encompasses the metadata associated with a data processing operation. [Allotrope]
+          type: array
+          items:
+            $ref: '#/components/schemas/ChromatographyDataProcessingDocument'
+    ChromatographyDataProcessingDocument:
+      type: object
+      properties:
+        data processing description:
+          description: A data processing description is a description of some data processing operation. [Allotrope]
+          type: string
+        data processing type:
+          description: A data processing type is a classification datum that classifies the type of data processing performed. [Allotrope]
+          type: string
+    ChromatographyPeakList:
+      type: object
+      properties:
+        custom information aggregate document:
+          $ref: ./core.yaml#/components/schemas/CustomInformationAggregateDocument
+        peak:
+          description: A peak is a data region containing a single local extremum in the dependent variable of the distribution function. [Allotrope]
+          type: array
+          minItems: 0
+          items:
+            $ref: '#/components/schemas/ChromatographyPeak'
+    ChromatographyPeak:
+      type: object
+      properties:
+        asymmetry factor measured at 10 % height:
+          $ref: ./common.yaml#/components/schemas/UnitlessQuantityValue
+        asymmetry factor measured at 4.4 % height:
+          $ref: ./common.yaml#/components/schemas/UnitlessQuantityValue
+        asymmetry factor measured at 5 % height:
+          $ref: ./common.yaml#/components/schemas/UnitlessQuantityValue
+        asymmetry factor measured at baseline:
+          $ref: ./common.yaml#/components/schemas/UnitlessQuantityValue
+        asymmetry factor squared measured at 10 % height:
+          $ref: ./common.yaml#/components/schemas/UnitlessQuantityValue
+        asymmetry factor squared measured at 4.4 % height:
+          $ref: ./common.yaml#/components/schemas/UnitlessQuantityValue
+        capacity factor (chromatography):
+          $ref: ./common.yaml#/components/schemas/UnitlessQuantityValue
+        chromatographic peak asymmetry factor:
+          $ref: ./common.yaml#/components/schemas/UnitlessQuantityValue
+        chromatographic peak resolution:
+          $ref: ./common.yaml#/components/schemas/UnitlessQuantityValue
+        chromatographic peak resolution using baseline peak widths:
+          $ref: ./common.yaml#/components/schemas/UnitlessQuantityValue
+        chromatographic peak resolution using statistical moments:
+          $ref: ./common.yaml#/components/schemas/UnitlessQuantityValue
+        chromatographic peak resolution using peak width at half-height:
+          $ref: ./common.yaml#/components/schemas/UnitlessQuantityValue
+        custom information aggregate document:
+          $ref: ./core.yaml#/components/schemas/CustomInformationAggregateDocument
+        identifier:
+          description: An identifier is a name that identifies (that is, labels the identity of) either a unique object or a unique class of objects, where the "object" or class may be an idea, physical [countable] object (or class thereof), or physical [uncountable] substance (or class thereof). [Wikipedia]
+          type: string
+        number of theoretical plates measured at 60.7 % of peak height:
+          $ref: ./common.yaml#/components/schemas/UnitlessQuantityValue
+        number of theoretical plates measured at 13.4 % of peak height:
+          $ref: ./common.yaml#/components/schemas/UnitlessQuantityValue
+        number of theoretical plates measured at 32.4 % of peak height:
+          $ref: ./common.yaml#/components/schemas/UnitlessQuantityValue
+        number of theoretical plates measured at 4.4 % of peak height:
+          $ref: ./common.yaml#/components/schemas/UnitlessQuantityValue
+        number of theoretical plates by tangent method:
+          $ref: ./common.yaml#/components/schemas/UnitlessQuantityValue
+        number of theoretical plates by peak width at half height:
+          $ref: ./common.yaml#/components/schemas/UnitlessQuantityValue
+        number of theoretical plates by peak width at half height (JP14):
+          $ref: ./common.yaml#/components/schemas/UnitlessQuantityValue
+        number of theoretical plates (chromatography):
+          $ref: ./common.yaml#/components/schemas/UnitlessQuantityValue
+        peak area:
+          $ref: ./common.yaml#/components/schemas/QuantityValue
+        peak end:
+          $ref: ./common.yaml#/components/schemas/QuantityValue
+        peak height:
+          $ref: ./common.yaml#/components/schemas/QuantityValue
+        peak selectivity (chromatography):
+          $ref: ./common.yaml#/components/schemas/UnitlessQuantityValue
+        peak start:
+          $ref: ./common.yaml#/components/schemas/QuantityValue
+        peak value at end:
+          $ref: ./common.yaml#/components/schemas/QuantityValue
+        peak value at start:
+          $ref: ./common.yaml#/components/schemas/QuantityValue
+        peak width at 4.4 % of height:
+          $ref: ./common.yaml#/components/schemas/SecondsQuantityValue
+        peak width at 32.4 % of height:
+          $ref: ./common.yaml#/components/schemas/SecondsQuantityValue
+        peak width at half height:
+          $ref: ./common.yaml#/components/schemas/SecondsQuantityValue
+        peak width at baseline:
+          $ref: ./common.yaml#/components/schemas/SecondsQuantityValue
+        peak width at 10 % of height:
+          $ref: ./common.yaml#/components/schemas/SecondsQuantityValue
+        peak width at 5 % of height:
+          $ref: ./common.yaml#/components/schemas/SecondsQuantityValue
+        peak width at 13.4 % of height:
+          $ref: ./common.yaml#/components/schemas/SecondsQuantityValue
+        peak width at 60.7 % of height:
+          $ref: ./common.yaml#/components/schemas/SecondsQuantityValue
+        peak width at inflection:
+          $ref: ./common.yaml#/components/schemas/SecondsQuantityValue
+        peak width:
+          $ref: ./common.yaml#/components/schemas/SecondsQuantityValue
+        relative peak area:
+          $ref: ./common.yaml#/components/schemas/PercentQuantityValue
+        relative peak height:
+          $ref: ./common.yaml#/components/schemas/PercentQuantityValue
+        retention time:
+          $ref: ./common.yaml#/components/schemas/SecondsQuantityValue
+        retention volume:
+          $ref: ./common.yaml#/components/schemas/MillilitersQuantityValue
+        statistical skew (chromatography):
+          $ref: ./common.yaml#/components/schemas/UnitlessQuantityValue
+        written name:
+          description: A textual entity that denotes a particular in reality. [IAO]
+          type: string
+        '@index':
+          type: integer
+          minimum: 1
+          maximum: 2147483647
+    ChromatographyProcessedDataAggregateDocument:
+      type: object
+      properties:
+        custom information aggregate document:
+          $ref: ./core.yaml#/components/schemas/CustomInformationAggregateDocument
+        electronic project record:
+          $ref: ./core.yaml#/components/schemas/ElectronicProjectRecord
+        processed data document:
+          description: A processed data document is a document that encompasses the output of some data processing operation. [Allotrope]
+          type: array
+          minItems: 1
+          items:
+            $ref: '#/components/schemas/ChromatographyProcessedDataDocument'
+      required:
+      - processed data document
+    ChromatographyProcessedDataDocument:
+      type: object
+      properties:
+        calculated data aggregate document:
+          $ref: ./core.yaml#/components/schemas/CalculatedDataAggregateDocument
+        custom information aggregate document:
+          $ref: ./core.yaml#/components/schemas/CustomInformationAggregateDocument
+        data format specification type:
+          description: A data format specification type is a classification datum that classifies the data format used to store data. [Allotrope]
+          type: string
+        data processing document:
+          $ref: ./core.yaml#/components/schemas/DataProcessingDocument
+        data source aggregate document:
+          $ref: ./core.yaml#/components/schemas/DataSourceAggregateDocument
+        description:
+          description: A description is a proposition about an existing entity. [Allotrope]
+          type: string
+        electronic project record:
+          $ref: ./core.yaml#/components/schemas/ElectronicProjectRecord
+        group identifier:
+          description: A group identifier is an identifier that identifies some collection or group. [Allotrope]
+          type: string
+        match result aggregate document:
+          $ref: ./core.yaml#/components/schemas/MatchResultAggregateDocument
+        peak list:
+          $ref: '#/components/schemas/ChromatographyPeakList'
+        processed data identifier:
+          description: A processed data identifier is an identifier that identifies the data output of some data transformation.. [Allotrope]
+          type: string
+        '@index':
+          type: integer
+          minimum: 1
+          maximum: 2147483647
+    ChromatogramDataCube:
+      type: object
+      properties:
+        label:
+          type: string
+        cube-structure:
+          $ref: '#/components/schemas/ChromatogramDatacubeStructure'
+        data:
+          $ref: '#/components/schemas/ChromatogramData'
+      required: [cube-structure, data]
+      description: ASM datacube with the canonical `cube-structure` and `data` properties.
+    ChromatogramData:
+      type: object
+      description: Numeric chromatogram coordinates and measurements; modeled without unions.
+      properties:
+        dimensions:
+          type: array
+          items:
+            type: array
+            items:
+              type: number
+              format: double
+        measures:
+          type: array
+          items:
+            type: array
+            items:
+              type: number
+              format: double
+      required: [dimensions, measures]
+    ChromatogramDatacubeStructure:
+      type: object
+      properties:
+        dimensions:
+          type: array
+          minItems: 1
+          maxItems: 2
+          items:
+            $ref: '#/components/schemas/ChromatogramDimension'
+        measures:
+          type: array
+          minItems: 1
+          maxItems: 1
+          items:
+            $ref: '#/components/schemas/ChromatogramMeasure'
+    ChromatogramDimension:
+      type: object
+      description: >-
+        Chromatogram dimension component. The concept and unit are independently constrained to
+        keep generation to one understandable class; their pairing is not validated here.
+      properties:
+        '@componentDatatype':
+          type: string
+          enum: [double]
+          default: double
+        concept:
+          description: "An idea or notion; a unit of thought."
+          type: string
+          enum: [retention time, retention volume]
+        unit:
+          description: "A unit symbol is a symbol that denotes some unit. [Allotrope]"
+          type: string
+          enum: [s, mL]
+      required: ['@componentDatatype', concept]
+    ChromatogramMeasure:
+      type: object
+      description: Chromatogram measure component.
+      properties:
+        '@componentDatatype':
+          type: string
+          enum: [double]
+          default: double
+        concept:
+          description: "An idea or notion; a unit of thought."
+          type: string
+        unit:
+          description: "A unit symbol is a symbol that denotes some unit. [Allotrope]"
+          type: string
+      required: ['@componentDatatype', concept]

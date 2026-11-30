@@ -10,6 +10,7 @@ import yaml
 from allotrope_gen.config import SPECS
 from allotrope_gen.schema import (
     bundle_spec,
+    class_name,
     generates_model,
     load_yaml,
     merged_commons_schemas,
@@ -114,6 +115,65 @@ class TestBundleSpec:
         spec = _write(tmp_path / "gc.yaml", {"Doc": {"type": "object"}})
         with pytest.raises(SystemExit):
             bundle_spec(spec, tmp_path / "out", commons)
+
+    @pytest.mark.parametrize("name", ["doc", "unused"])
+    def test_commons_class_name_clash_is_an_error(
+        self, tmp_path: Path, commons: list[Path], name: str
+    ):
+        """``doc`` generates class ``Doc``, like the commons ``Doc``.
+
+        The generators then resolve ``Doc`` to either class: GC's TypeScript
+        ``ProcessedDataAggregateDocument`` imported the commons
+        ``ProcessedDataDocument`` and lost its ``peak list`` (issue #21).  A
+        commons class the spec never reaches (``Unused``) is no exception: a
+        consumer importing both packages could not tell the two apart.
+        """
+        spec = _write(tmp_path / "gc.yaml", {
+            "Root": {"type": "object", "properties": {
+                "doc": {"$ref": "./core.yaml#/components/schemas/Doc"},
+                "local": {"$ref": f"#/components/schemas/{name}"},
+            }},
+            name: {"type": "object", "properties": {"x": {"type": "string"}}},
+        })
+        with pytest.raises(SystemExit):
+            bundle_spec(spec, tmp_path / "out", commons)
+
+    @pytest.mark.parametrize("name", ["peak_list", "peak-list"])
+    def test_separators_do_not_hide_a_class_name_clash(self, tmp_path: Path, name: str):
+        """The generators camelize ``peak_list`` to ``PeakList`` too."""
+        common = _write(tmp_path / "common.yaml", {
+            "PeakList": {"type": "object", "properties": {"a": {"type": "string"}}},
+        })
+        spec = _write(tmp_path / "gc.yaml", {
+            "Root": {"type": "object", "properties": {"p": {"$ref": f"#/components/schemas/{name}"}}},
+            name: {"type": "object", "properties": {"b": {"type": "string"}}},
+        })
+        with pytest.raises(SystemExit):
+            bundle_spec(spec, tmp_path / "out", [common])
+
+    def test_commons_schemas_with_one_class_name_are_an_error(self, tmp_path: Path):
+        common = _write(tmp_path / "common.yaml", {
+            "PeakList": {"type": "object", "properties": {"a": {"type": "string"}}},
+            "peak_list": {"type": "object", "properties": {"b": {"type": "string"}}},
+        })
+        spec = _write(tmp_path / "gc.yaml", {"Root": {"type": "object"}})
+        with pytest.raises(SystemExit):
+            bundle_spec(spec, tmp_path / "out", [common])
+
+    @pytest.mark.parametrize(("schema", "expected"), [
+        ("processedDataDocument", "ProcessedDataDocument"),
+        ("peak_list", "PeakList"),
+        ("peak-list", "PeakList"),
+        ("DscPeak", "DscPeak"),
+    ])
+    def test_class_name_camelizes_like_the_generators(self, schema: str, expected: str):
+        assert class_name(schema) == expected
+
+    @pytest.mark.parametrize("spec", sorted(SPECS))
+    def test_real_specs_have_no_commons_class_name(self, spec: str):
+        commons = {class_name(name) for name in merged_commons_schemas()}
+        own = load_yaml(SPECS[spec])["components"]["schemas"]
+        assert not {class_name(name) for name in own} & commons
 
     def test_source_spec_is_not_modified(self, tmp_path: Path, commons: list[Path]):
         spec = _spec(tmp_path)

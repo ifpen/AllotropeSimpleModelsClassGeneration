@@ -256,17 +256,37 @@ def bundle_spec(
         the spec, i.e. the names to map onto the commons package.
 
     Raises:
-        SystemExit: If the spec defines a schema whose name is also a commons
-            schema name (the two would be indistinguishable after bundling).
+        SystemExit: If a spec schema generates the class name of a commons
+            schema, or two commons schemas generate the same class name
+            (see :func:`class_name`).
     """
     commons = merged_commons_schemas(common_files)
     doc = load_yaml(spec_path)
     schemas = doc.setdefault("components", {}).setdefault("schemas", {})
-    clashes = sorted(set(schemas) & set(commons))
+    # Class names differ from schema names only by the first letter's case
+    # (``processedDataDocument`` is class ``ProcessedDataDocument``).  One class
+    # name must designate one schema in every package: when a spec class has a
+    # commons class's name, the generators resolve the name to either class
+    # (GC's TypeScript processed data lost its ``peak list``, issue #21), and
+    # consumers importing both packages cannot tell them apart.
+    commons_classes: dict[str, str] = {}
+    for name in sorted(commons):
+        other = commons_classes.setdefault(class_name(name), name)
+        if other != name:
+            print(f"[ERROR] commons schemas {other} and {name} generate the same class name"
+                  f" {class_name(name)}; rename one of them.", file=sys.stderr)
+            sys.exit(1)
+    clashes = sorted(
+        (name, commons_classes[class_name(name)])
+        for name in schemas
+        if class_name(name) in commons_classes
+    )
     if clashes:
         print(
-            f"[ERROR] {spec_path.name} redefines commons schema(s) {clashes};"
-            " reference the commons definition instead.",
+            f"[ERROR] {spec_path.name} schema(s) generate the class name of a commons"
+            f" schema: {clashes}. Reference the commons schema if the official"
+            " definitions are the same; otherwise give the spec schema a"
+            " technique-specific name (e.g. DscDeviceControlDocument).",
             file=sys.stderr,
         )
         sys.exit(1)
@@ -295,6 +315,18 @@ def bundle_spec(
 
 
 _PRIMITIVE_TYPES = {"string", "number", "integer", "boolean"}
+
+
+def class_name(schema_name: str) -> str:
+    """Return the class name the generators emit for *schema_name*.
+
+    Like openapi-generator's ``camelize``: separators (``_``, ``-``, spaces …)
+    are dropped and the letter after each one is upper-cased, as is the first
+    one, so ``processedDataDocument``, ``peak_list`` and ``peak-list`` give
+    ``ProcessedDataDocument``, ``PeakList`` and ``PeakList``.
+    """
+    parts = re.split(r"[^0-9A-Za-z]+", schema_name)
+    return "".join(part[:1].upper() + part[1:] for part in parts)
 
 
 def generates_model(schema: dict) -> bool:
@@ -434,7 +466,7 @@ def root_schema(schemas: dict[str, dict]) -> tuple[str, dict]:
     if len(roots) != 1:
         raise ValueError(f"expected one schema declaring {ASM_MANIFEST}, found {[n for n, _ in roots]}")
     name, schema = roots[0]
-    return name[:1].upper() + name[1:], schema
+    return class_name(name), schema
 
 
 def technique_documents(schemas: dict[str, dict]) -> tuple[str, str]:
