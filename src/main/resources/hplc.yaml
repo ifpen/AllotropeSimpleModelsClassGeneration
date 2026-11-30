@@ -17,41 +17,41 @@ components:
           enum:
           - http://purl.allotrope.org/manifests/liquid-chromatography/REC/2026/09/liquid-chromatography.manifest
           default: http://purl.allotrope.org/manifests/liquid-chromatography/REC/2026/09/liquid-chromatography.manifest
-    measurementAggregateDocument:
+    HplcMeasurementAggregateDocument:
       type: object
       properties:
         analytical method identifier:
           description: "An analytical method identifier is an identifier that identifies the analytical method used in a measurement. [Allotrope]"
           type: string
         calculated data aggregate document:
-          $ref: ./core.yaml#/components/schemas/CoreCalculatedDataAggregateDocument
+          $ref: ./core.yaml#/components/schemas/CalculatedDataAggregateDocument
         custom information aggregate document:
-          $ref: ./core.yaml#/components/schemas/CoreCustomInformationAggregateDocument
+          $ref: ./core.yaml#/components/schemas/CustomInformationAggregateDocument
         diagnostic trace aggregate document:
           $ref: ./core.yaml#/components/schemas/DiagnosticTraceAggregateDocument
         error aggregate document:
-          $ref: ./core.yaml#/components/schemas/CoreErrorAggregateDocument
+          $ref: ./core.yaml#/components/schemas/ErrorAggregateDocument
         experimental data identifier:
           description: "An experiment data identifier is an identifier that identifies some experiment data. [Allotrope]"
           type: string
         image aggregate document:
-          $ref: ./core.yaml#/components/schemas/CoreImageAggregateDocument
+          $ref: ./core.yaml#/components/schemas/ImageAggregateDocument
         measurement document:
           description: "A measurement document is a document that encompasses the information associated with a measurement. [Allotrope]"
           type: array
           minItems: 1
           items:
-            $ref: '#/components/schemas/LiquidChromatographyMeasurementDocument'
+            $ref: '#/components/schemas/HplcMeasurementDocument'
         method version:
           description: "A method version is a version number that identifies a method. [Allotrope]"
           type: string
         processed data aggregate document:
-          $ref: ./core.yaml#/components/schemas/CoreProcessedDataAggregateDocument
+          $ref: ./core.yaml#/components/schemas/ProcessedDataAggregateDocument
         statistics aggregate document:
-          $ref: ./core.yaml#/components/schemas/CoreStatisticsAggregateDocument
+          $ref: ./core.yaml#/components/schemas/StatisticsAggregateDocument
       required:
       - measurement document
-    LiquidChromatographyMeasurementDocument:
+    HplcMeasurementDocument:
       type: object
       properties:
         analytical method identifier:
@@ -59,26 +59,26 @@ components:
           deprecated: true
           type: string
         calculated data aggregate document:
-          $ref: ./core.yaml#/components/schemas/CoreCalculatedDataAggregateDocument
+          $ref: ./core.yaml#/components/schemas/CalculatedDataAggregateDocument
         custom information aggregate document:
-          $ref: ./core.yaml#/components/schemas/CoreCustomInformationAggregateDocument
+          $ref: ./core.yaml#/components/schemas/CustomInformationAggregateDocument
         detection type:
           description: "A detection type is a classification datum that classifies the type of detection performed by the detector.. [Allotrope]"
           type: string
         device control aggregate document:
-          $ref: ./chromatography.yaml#/components/schemas/DeviceControlAggregateDocument
+          $ref: ./chromatography.yaml#/components/schemas/ChromatographyDeviceControlAggregateDocument
         duration:
           $ref: ./common.yaml#/components/schemas/SecondsQuantityValue
         electronic project record:
-          $ref: ./core.yaml#/components/schemas/CoreElectronicProjectRecord
+          $ref: ./core.yaml#/components/schemas/ElectronicProjectRecord
         error aggregate document:
-          $ref: ./core.yaml#/components/schemas/CoreErrorAggregateDocument
+          $ref: ./core.yaml#/components/schemas/ErrorAggregateDocument
         experimental data identifier:
           description: "An experiment data identifier is an identifier that identifies some experiment data. [Allotrope]"
           deprecated: true
           type: string
         image aggregate document:
-          $ref: ./core.yaml#/components/schemas/CoreImageAggregateDocument
+          $ref: ./core.yaml#/components/schemas/ImageAggregateDocument
         measurement identifier:
           description: "Measurement id is measurement metadata that identifies the measuring run. [Allotrope]"
           type: string
@@ -89,17 +89,17 @@ components:
           deprecated: true
           type: string
         processed data aggregate document:
-          $ref: ./chromatography.yaml#/components/schemas/MeasurementProcessedDataAggregateDocument
+          $ref: ./chromatography.yaml#/components/schemas/ChromatographyProcessedDataAggregateDocument
         sample document:
-          $ref: '#/components/schemas/SampleDocument'
+          $ref: '#/components/schemas/HplcSampleDocument'
         statistics aggregate document:
-          $ref: ./core.yaml#/components/schemas/CoreStatisticsAggregateDocument
+          $ref: ./core.yaml#/components/schemas/StatisticsAggregateDocument
         chromatogram data cube:
-          $ref: ./datacube.yaml#/components/schemas/AsmDatacube
+          $ref: ./chromatography.yaml#/components/schemas/ChromatogramDataCube
         chromatography column document:
-          $ref: '#/components/schemas/ChromatographyColumnDocument'
+          $ref: '#/components/schemas/HplcChromatographyColumnDocument'
         injection document:
-          $ref: '#/components/schemas/InjectionDocument'
+          $ref: '#/components/schemas/HplcInjectionDocument'
         three-dimensional ultraviolet spectrum data cube:
           $ref: ./datacube.yaml#/components/schemas/AsmDatacube
         absorption profile data cube:
@@ -119,9 +119,9 @@ components:
         mass chromatogram data cube:
           $ref: ./datacube.yaml#/components/schemas/AsmDatacube
         data processing aggregate document:
-          $ref: ./chromatography.yaml#/components/schemas/MeasurementDataProcessingAggregateDocument
+          $ref: ./chromatography.yaml#/components/schemas/ChromatographyDataProcessingAggregateDocument
         sample introduction document:
-          $ref: ./chromatography.yaml#/components/schemas/SampleIntroductionDocument
+          $ref: ./chromatography.yaml#/components/schemas/ChromatographySampleIntroductionDocument
         mass spectrum data cube:
           $ref: ./datacube.yaml#/components/schemas/AsmDatacube
         three-dimensional mass spectrum data cube:
@@ -136,21 +136,21 @@ components:
         analysis sequence document:
           $ref: ./core.yaml#/components/schemas/AnalysisSequenceDocument
         calculated data aggregate document:
-          $ref: ./core.yaml#/components/schemas/CoreCalculatedDataAggregateDocument
+          $ref: ./core.yaml#/components/schemas/CalculatedDataAggregateDocument
         custom information aggregate document:
-          $ref: ./core.yaml#/components/schemas/CoreCustomInformationAggregateDocument
+          $ref: ./core.yaml#/components/schemas/CustomInformationAggregateDocument
         data system document:
           $ref: ./core.yaml#/components/schemas/DataSystemDocument
         device system document:
-          $ref: '#/components/schemas/deviceSystemDocument'
+          $ref: '#/components/schemas/HplcDeviceSystemDocument'
         electronic project record:
-          $ref: ./core.yaml#/components/schemas/CoreElectronicProjectRecord
+          $ref: ./core.yaml#/components/schemas/ElectronicProjectRecord
         electronic signature aggregate document:
-          $ref: ./core.yaml#/components/schemas/CoreElectronicSignatureAggregateDocument
+          $ref: ./core.yaml#/components/schemas/ElectronicSignatureAggregateDocument
         processed data aggregate document:
-          $ref: ./core.yaml#/components/schemas/CoreProcessedDataAggregateDocument
+          $ref: ./core.yaml#/components/schemas/ProcessedDataAggregateDocument
         statistics aggregate document:
-          $ref: ./core.yaml#/components/schemas/CoreStatisticsAggregateDocument
+          $ref: ./core.yaml#/components/schemas/StatisticsAggregateDocument
         liquid chromatography document:
           description: "A liquid chromatography document is a document that encompasses the information associated with a liquid chromatography run. [Allotrope]"
           type: array
@@ -159,7 +159,7 @@ components:
             $ref: '#/components/schemas/liquidChromatographyDocument'
       required:
       - liquid chromatography document
-    deviceSystemDocument:
+    HplcDeviceSystemDocument:
       type: object
       properties:
         asset management identifier:
@@ -169,7 +169,7 @@ components:
           description: "A brand name is a marketed name given by a maker of a product to a product or class of products, especially a trademark. [Allotrope]"
           type: string
         custom information aggregate document:
-          $ref: ./core.yaml#/components/schemas/CoreCustomInformationAggregateDocument
+          $ref: ./core.yaml#/components/schemas/CustomInformationAggregateDocument
         description: {description: "A description is a proposition about an existing entity. [Allotrope]", type: string}
         device document:
           description: "A device document is a document that encompasses the information associated with a device. [Allotrope]"
@@ -205,42 +205,42 @@ components:
           description: "Analyst is measurement metadata about the name or identifier of a person that has the role of an analyst in the measurement. [Allotrope]"
           type: string
         custom information aggregate document:
-          $ref: ./core.yaml#/components/schemas/CoreCustomInformationAggregateDocument
+          $ref: ./core.yaml#/components/schemas/CustomInformationAggregateDocument
         electronic project record:
-          $ref: ./core.yaml#/components/schemas/CoreElectronicProjectRecord
+          $ref: ./core.yaml#/components/schemas/ElectronicProjectRecord
         log:
-          $ref: '#/components/schemas/LiquidChromatographyLog'
+          $ref: '#/components/schemas/HplcLog'
         submitter:
           description: "Submitter is measurement metadata about the name or identifier of a person that has the role of a submitter in the measurement. [Allotrope]"
           type: string
         measurement aggregate document:
-          $ref: '#/components/schemas/measurementAggregateDocument'
+          $ref: '#/components/schemas/HplcMeasurementAggregateDocument'
         fraction aggregate document:
-          $ref: '#/components/schemas/FractionAggregateDocument'
+          $ref: '#/components/schemas/HplcFractionAggregateDocument'
       required:
       - measurement aggregate document
       - analyst
     # The official LC log entry is the core one plus "elapsed volume"; the core
-    # CoreLog (GC, DSC) does not accept it.
-    LiquidChromatographyLog:
+    # Log (GC, DSC) does not accept it.
+    HplcLog:
       type: object
       properties:
         custom information aggregate document:
-          $ref: ./core.yaml#/components/schemas/CoreCustomInformationAggregateDocument
+          $ref: ./core.yaml#/components/schemas/CustomInformationAggregateDocument
         log entry:
           description: "A log entry is a list item representing a recorded event. [Allotrope]"
           type: array
           minItems: 0
           items:
-            $ref: '#/components/schemas/LiquidChromatographyLogEntry'
-    LiquidChromatographyLogEntry:
+            $ref: '#/components/schemas/HplcLogEntry'
+    HplcLogEntry:
       type: object
       properties:
         author:
           description: "An author is an identifier that identifies the person or group who created some information content entity. [Allotrope]"
           type: string
         custom information aggregate document:
-          $ref: ./core.yaml#/components/schemas/CoreCustomInformationAggregateDocument
+          $ref: ./core.yaml#/components/schemas/CustomInformationAggregateDocument
         elapsed time:
           $ref: ./common.yaml#/components/schemas/MinutesQuantityValue
         elapsed volume:
@@ -259,19 +259,19 @@ components:
       required:
       - observation
       - scalar timestamp datum
-    FractionAggregateDocument:
+    HplcFractionAggregateDocument:
       properties:
         fraction document:
           description: "A fraction document is a document that encompasses the information associated with a fraction. [Allotrope]"
           type: array
           minItems: 1
           items:
-            $ref: '#/components/schemas/FractionDocument'
-    FractionDocument:
+            $ref: '#/components/schemas/HplcFractionDocument'
+    HplcFractionDocument:
       type: object
       properties:
         custom information aggregate document:
-          $ref: ./core.yaml#/components/schemas/CoreCustomInformationAggregateDocument
+          $ref: ./core.yaml#/components/schemas/CustomInformationAggregateDocument
         end time:
           $ref: ./common.yaml#/components/schemas/DateTimeStampValue
         end trigger reason:
@@ -281,7 +281,7 @@ components:
           description: "An identifier is a name that identifies (that is, labels the identity of) either a unique object or a unique class of objects, where the \"object\" or class may be an idea, physical [countable] object (or class thereof), or physical [uncountable] substance (or class thereof). [Wikipedia]"
           type: string
         location aggregate document:
-          $ref: '#/components/schemas/LocationAggregateDocument'
+          $ref: '#/components/schemas/HplcLocationAggregateDocument'
         start time:
           $ref: ./common.yaml#/components/schemas/DateTimeStampValue
         start trigger reason:
@@ -297,17 +297,17 @@ components:
       required:
       - volume
       - location aggregate document
-    LocationAggregateDocument:
+    HplcLocationAggregateDocument:
       properties:
         location document:
           description: "A location document is a document that encompasses the information associated with some location. [Allotrope]"
           type: array
           minItems: 1
           items:
-            $ref: '#/components/schemas/LocationDocument'
+            $ref: '#/components/schemas/HplcLocationDocument'
       required:
       - location document
-    LocationDocument:
+    HplcLocationDocument:
       type: object
       properties:
         location identifier:
@@ -319,14 +319,14 @@ components:
         well location identifier:
           description: "A well location identifier is a local identifier that identifies the location of a well on the container in the scope of the container. [Allotrope]"
           type: string
-    SampleDocument:
+    HplcSampleDocument:
       type: object
       properties:
         batch identifier:
           description: "A batch identifier is an identifier that identifies a batch. [Allotrope]"
           type: string
         custom information aggregate document:
-          $ref: ./core.yaml#/components/schemas/CoreCustomInformationAggregateDocument
+          $ref: ./core.yaml#/components/schemas/CustomInformationAggregateDocument
         description: {description: "A description is a proposition about an existing entity. [Allotrope]", type: string}
         location identifier:
           description: "A location identifier is an identifier that identifies some location or site. [Allotrope]"
@@ -362,7 +362,7 @@ components:
           type: string
       required:
       - sample identifier
-    ChromatographyColumnDocument:
+    HplcChromatographyColumnDocument:
       type: object
       properties:
         chromatography column chemistry type:
@@ -381,14 +381,14 @@ components:
         column inner diameter:
           $ref: ./common.yaml#/components/schemas/MillimetersQuantityValue
         custom information aggregate document:
-          $ref: ./core.yaml#/components/schemas/CoreCustomInformationAggregateDocument
+          $ref: ./core.yaml#/components/schemas/CustomInformationAggregateDocument
         product manufacturer:
           description: "A product manufacturer is a symbol that denotes the organizational entity manufacturing some entity with a product role (economic). [Allotrope]"
           type: string
         written name:
           description: "A textual entity that denotes a particular in reality. [IAO]"
           type: string
-    InjectionDocument:
+    HplcInjectionDocument:
       type: object
       properties:
         autosampler injection volume setting (chromatography):

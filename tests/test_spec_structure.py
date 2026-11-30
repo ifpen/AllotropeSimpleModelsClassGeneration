@@ -15,6 +15,7 @@ import yaml
 from yaml.constructor import ConstructorError
 
 from allotrope_gen.config import COMMON_YAML_FILES, RESOURCES, SPECS
+from allotrope_gen.schema import class_name, generates_model, root_schema
 
 _REF = re.compile(r"^(?:\./([\w-]+\.yaml))?#/components/schemas/([\w-]+)$")
 FILES: list[Path] = [*COMMON_YAML_FILES, *SPECS.values()]
@@ -168,3 +169,32 @@ def test_no_stray_openapi_files():
     known = {path.name for path in FILES}
     stray = sorted(p.name for p in RESOURCES.glob("*.yaml") if p.name not in known)
     assert stray == []
+
+
+#: Class-name prefix of each commons file (AGENTS.md, ASM Modeling Principles 2).
+_COMMONS_PREFIXES: dict[str, tuple[str, ...]] = {
+    "datacube.yaml": ("Asm",),
+    "chromatography.yaml": ("Chromatography", "Chromatogram"),
+}
+
+
+@pytest.mark.parametrize("path", FILES, ids=lambda p: p.name)
+def test_class_names_tell_their_package(path: Path):
+    """The prefix of a class tells its package, so no two packages share a name.
+
+    Consumers of several techniques (LabVision reads GC and HPLC) import
+    ``GcSampleDocument`` and ``HplcSampleDocument`` side by side.  Core
+    classes have no prefix; aliases generate no class and are not checked.
+    """
+    schemas = yaml.safe_load(path.read_text(encoding="utf-8"))["components"]["schemas"]
+    classes = [class_name(name) for name, schema in schemas.items() if generates_model(schema)]
+    spec = next((key for key, spec_path in SPECS.items() if spec_path == path), None)
+    if spec is not None:
+        technique = root_schema(schemas)[0].removesuffix("SimpleModel")
+        prefixes: tuple[str, ...] = (class_name(spec), technique)
+    elif path.name == "core.yaml":
+        assert not [name for name in classes if name.startswith("Core")]
+        return
+    else:
+        prefixes = _COMMONS_PREFIXES.get(path.name, ("",))
+    assert [name for name in classes if not name.startswith(prefixes)] == []

@@ -1,4 +1,4 @@
-"""Regression checks for the GC REC/2026/09 datacube schema shape."""
+"""Regression checks for the chromatogram data cube shared by GC and HPLC."""
 
 from __future__ import annotations
 
@@ -12,7 +12,7 @@ RESOURCES = Path(__file__).parents[1] / "src" / "main" / "resources"
 
 def test_gc_chromatogram_cube_property_names_match_asm() -> None:
     """Keep GC datacube names aligned with the sample and shared ASM model."""
-    schemas = load_yaml(RESOURCES / "gc.yaml")["components"]["schemas"]
+    schemas = load_yaml(RESOURCES / "chromatography.yaml")["components"]["schemas"]
 
     cube = schemas["ChromatogramDataCube"]["properties"]
     assert set(cube) == {"cube-structure", "data", "label"}
@@ -30,7 +30,7 @@ def test_gc_chromatogram_cube_property_names_match_asm() -> None:
 
 def test_gc_chromatogram_components_stay_flat_and_understandable() -> None:
     """Avoid unions and compositions that generate anonymous GC component types."""
-    schemas = load_yaml(RESOURCES / "gc.yaml")["components"]["schemas"]
+    schemas = load_yaml(RESOURCES / "chromatography.yaml")["components"]["schemas"]
 
     dimension = schemas["ChromatogramDimension"]
     assert not {"oneOf", "anyOf", "allOf"} & dimension.keys()
@@ -63,7 +63,7 @@ def test_gc_chromatogram_components_stay_flat_and_understandable() -> None:
 def test_core_custom_information_document_has_no_union_branches() -> None:
     """Keep shared custom-information models free of generated oneOf wrappers."""
     schemas = load_yaml(RESOURCES / "core.yaml")["components"]["schemas"]
-    document = schemas["CoreCustomInformationDocument"]
+    document = schemas["CustomInformationDocument"]
 
     assert not _composition_keys(document)
     assert document["required"] == ["datum label"]

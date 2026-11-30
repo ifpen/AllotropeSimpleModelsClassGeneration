@@ -86,7 +86,7 @@ def test_dsc_model_covers_current_nested_measurement_hierarchy() -> None:
         name for name, schema in schemas.items()
         if "@index" in schema.get("required", [])
     ]
-    measurements = schemas["measurementAggregateDocument"]
+    measurements = schemas["DscMeasurementAggregateDocument"]
     assert measurements["required"] == ["measurement document"]
 
     measurement = schemas["DscMeasurementDocument"]

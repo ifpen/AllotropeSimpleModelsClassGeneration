@@ -28,26 +28,26 @@ components:
         analysis sequence document:
           $ref: ./core.yaml#/components/schemas/AnalysisSequenceDocument
         calculated data aggregate document:
-          $ref: ./core.yaml#/components/schemas/CoreCalculatedDataAggregateDocument
+          $ref: ./core.yaml#/components/schemas/CalculatedDataAggregateDocument
         custom information aggregate document:
-          $ref: ./core.yaml#/components/schemas/CoreCustomInformationAggregateDocument
+          $ref: ./core.yaml#/components/schemas/CustomInformationAggregateDocument
         data system document:
           $ref: ./core.yaml#/components/schemas/DataSystemDocument
         device system document:
           $ref: '#/components/schemas/dscDeviceSystemDocument'
         electronic project record:
-          $ref: ./core.yaml#/components/schemas/CoreElectronicProjectRecord
+          $ref: ./core.yaml#/components/schemas/ElectronicProjectRecord
         electronic signature aggregate document:
-          $ref: ./core.yaml#/components/schemas/CoreElectronicSignatureAggregateDocument
+          $ref: ./core.yaml#/components/schemas/ElectronicSignatureAggregateDocument
         differential scanning calorimetry document:
           description: "A differential scanning calorimetry document is a document that encompasses the information associated with a differential scanning calorimetry run. [Allotrope]"
           type: array
           items:
             $ref: '#/components/schemas/differentialScanningCalorimetryDocument'
         processed data aggregate document:
-          $ref: ./core.yaml#/components/schemas/CoreProcessedDataAggregateDocument
+          $ref: ./core.yaml#/components/schemas/ProcessedDataAggregateDocument
         statistics aggregate document:
-          $ref: ./core.yaml#/components/schemas/CoreStatisticsAggregateDocument
+          $ref: ./core.yaml#/components/schemas/StatisticsAggregateDocument
       required:
         - differential scanning calorimetry document
 
@@ -62,7 +62,7 @@ components:
           description: "A brand name is a marketed name given by a maker of a product to a product or class of products, especially a trademark. [Allotrope]"
           type: string
         custom information aggregate document:
-          $ref: ./core.yaml#/components/schemas/CoreCustomInformationAggregateDocument
+          $ref: ./core.yaml#/components/schemas/CustomInformationAggregateDocument
         description:
           description: "A description is a proposition about an existing entity. [Allotrope]"
           type: string
@@ -99,38 +99,38 @@ components:
           description: "Analyst is measurement metadata about the name or identifier of a person that has the role of an analyst in the measurement. [Allotrope]"
           type: string
         custom information aggregate document:
-          $ref: ./core.yaml#/components/schemas/CoreCustomInformationAggregateDocument
+          $ref: ./core.yaml#/components/schemas/CustomInformationAggregateDocument
         electronic project record:
-          $ref: ./core.yaml#/components/schemas/CoreElectronicProjectRecord
+          $ref: ./core.yaml#/components/schemas/ElectronicProjectRecord
         log:
-          $ref: ./core.yaml#/components/schemas/CoreLog
+          $ref: ./core.yaml#/components/schemas/Log
         measurement aggregate document:
-          $ref: '#/components/schemas/measurementAggregateDocument'
+          $ref: '#/components/schemas/DscMeasurementAggregateDocument'
         submitter:
           description: "Submitter is measurement metadata about the name or identifier of a person that has the role of a submitter in the measurement. [Allotrope]"
           type: string
       required:
         - measurement aggregate document
 
-    measurementAggregateDocument:
+    DscMeasurementAggregateDocument:
       type: object
       properties:
         analytical method identifier:
           description: "An analytical method identifier is an identifier that identifies the analytical method used in a measurement. [Allotrope]"
           type: string
         calculated data aggregate document:
-          $ref: ./core.yaml#/components/schemas/CoreCalculatedDataAggregateDocument
+          $ref: ./core.yaml#/components/schemas/CalculatedDataAggregateDocument
         custom information aggregate document:
-          $ref: ./core.yaml#/components/schemas/CoreCustomInformationAggregateDocument
+          $ref: ./core.yaml#/components/schemas/CustomInformationAggregateDocument
         diagnostic trace aggregate document:
           $ref: ./core.yaml#/components/schemas/DiagnosticTraceAggregateDocument
         error aggregate document:
-          $ref: ./core.yaml#/components/schemas/CoreErrorAggregateDocument
+          $ref: ./core.yaml#/components/schemas/ErrorAggregateDocument
         experimental data identifier:
           description: "An experiment data identifier is an identifier that identifies some experiment data. [Allotrope]"
           type: string
         image aggregate document:
-          $ref: ./core.yaml#/components/schemas/CoreImageAggregateDocument
+          $ref: ./core.yaml#/components/schemas/ImageAggregateDocument
         measurement document:
           description: "A measurement document is a document that encompasses the information associated with a measurement. [Allotrope]"
           type: array
@@ -141,9 +141,9 @@ components:
           description: "A method version is a version number that identifies a method. [Allotrope]"
           type: string
         processed data aggregate document:
-          $ref: ./core.yaml#/components/schemas/CoreProcessedDataAggregateDocument
+          $ref: ./core.yaml#/components/schemas/ProcessedDataAggregateDocument
         statistics aggregate document:
-          $ref: ./core.yaml#/components/schemas/CoreStatisticsAggregateDocument
+          $ref: ./core.yaml#/components/schemas/StatisticsAggregateDocument
       required:
         - measurement document
 
@@ -155,9 +155,9 @@ components:
           type: string
           deprecated: true
         calculated data aggregate document:
-          $ref: ./core.yaml#/components/schemas/CoreCalculatedDataAggregateDocument
+          $ref: ./core.yaml#/components/schemas/CalculatedDataAggregateDocument
         custom information aggregate document:
-          $ref: ./core.yaml#/components/schemas/CoreCustomInformationAggregateDocument
+          $ref: ./core.yaml#/components/schemas/CustomInformationAggregateDocument
         detection type:
           description: "A detection type is a classification datum that classifies the type of detection performed by the detector.. [Allotrope]"
           type: string
@@ -168,15 +168,15 @@ components:
         duration:
           $ref: ./common.yaml#/components/schemas/SecondsQuantityValue
         electronic project record:
-          $ref: ./core.yaml#/components/schemas/CoreElectronicProjectRecord
+          $ref: ./core.yaml#/components/schemas/ElectronicProjectRecord
         error aggregate document:
-          $ref: ./core.yaml#/components/schemas/CoreErrorAggregateDocument
+          $ref: ./core.yaml#/components/schemas/ErrorAggregateDocument
         experimental data identifier:
           description: "An experiment data identifier is an identifier that identifies some experiment data. [Allotrope]"
           type: string
           deprecated: true
         image aggregate document:
-          $ref: ./core.yaml#/components/schemas/CoreImageAggregateDocument
+          $ref: ./core.yaml#/components/schemas/ImageAggregateDocument
         measurement identifier:
           description: "Measurement id is measurement metadata that identifies the measuring run. [Allotrope]"
           type: string
@@ -190,7 +190,7 @@ components:
         sample document:
           $ref: '#/components/schemas/DscSampleDocument'
         statistics aggregate document:
-          $ref: ./core.yaml#/components/schemas/CoreStatisticsAggregateDocument
+          $ref: ./core.yaml#/components/schemas/StatisticsAggregateDocument
       required:
         - device control aggregate document
         - differential scanning calorimetry data cube
@@ -200,7 +200,7 @@ components:
       type: object
       properties:
         custom information aggregate document:
-          $ref: ./core.yaml#/components/schemas/CoreCustomInformationAggregateDocument
+          $ref: ./core.yaml#/components/schemas/CustomInformationAggregateDocument
         device control document:
           description: "A device control document is a document that encompasses the information associated with control of a device. [Allotrope]"
           type: array
@@ -221,7 +221,7 @@ components:
           description: "A brand name is a marketed name given by a maker of a product to a product or class of products, especially a trademark. [Allotrope]"
           type: string
         custom information aggregate document:
-          $ref: ./core.yaml#/components/schemas/CoreCustomInformationAggregateDocument
+          $ref: ./core.yaml#/components/schemas/CustomInformationAggregateDocument
         detection type:
           description: "A detection type is a classification datum that classifies the type of detection performed by the detector.. [Allotrope]"
           type: string
@@ -259,7 +259,7 @@ components:
           description: "A batch identifier is an identifier that identifies a batch. [Allotrope]"
           type: string
         custom information aggregate document:
-          $ref: ./core.yaml#/components/schemas/CoreCustomInformationAggregateDocument
+          $ref: ./core.yaml#/components/schemas/CustomInformationAggregateDocument
         container state description:
           description: "Container state description is a state facet that describes the state of the container used in the measurement run. [Allotrope]"
           type: string
@@ -292,9 +292,9 @@ components:
       type: object
       properties:
         custom information aggregate document:
-          $ref: ./core.yaml#/components/schemas/CoreCustomInformationAggregateDocument
+          $ref: ./core.yaml#/components/schemas/CustomInformationAggregateDocument
         electronic project record:
-          $ref: ./core.yaml#/components/schemas/CoreElectronicProjectRecord
+          $ref: ./core.yaml#/components/schemas/ElectronicProjectRecord
         processed data document:
           description: "A processed data document is a document that encompasses the output of some data processing operation. [Allotrope]"
           type: array
@@ -312,23 +312,23 @@ components:
           minimum: 1
           maximum: 2147483647
         calculated data aggregate document:
-          $ref: ./core.yaml#/components/schemas/CoreCalculatedDataAggregateDocument
+          $ref: ./core.yaml#/components/schemas/CalculatedDataAggregateDocument
         custom information aggregate document:
-          $ref: ./core.yaml#/components/schemas/CoreCustomInformationAggregateDocument
+          $ref: ./core.yaml#/components/schemas/CustomInformationAggregateDocument
         data processing document:
           $ref: ./core.yaml#/components/schemas/DataProcessingDocument
         data source aggregate document:
-          $ref: ./core.yaml#/components/schemas/CoreDataSourceAggregateDocument
+          $ref: ./core.yaml#/components/schemas/DataSourceAggregateDocument
         description:
           description: "A description is a proposition about an existing entity. [Allotrope]"
           type: string
         electronic project record:
-          $ref: ./core.yaml#/components/schemas/CoreElectronicProjectRecord
+          $ref: ./core.yaml#/components/schemas/ElectronicProjectRecord
         group identifier:
           description: "A group identifier is an identifier that identifies some collection or group. [Allotrope]"
           type: string
         match result aggregate document:
-          $ref: ./core.yaml#/components/schemas/CoreMatchResultAggregateDocument
+          $ref: ./core.yaml#/components/schemas/MatchResultAggregateDocument
         peak list:
           $ref: '#/components/schemas/dscPeakList'
         processed data identifier:

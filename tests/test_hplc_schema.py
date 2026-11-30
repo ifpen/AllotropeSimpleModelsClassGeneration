@@ -212,17 +212,17 @@ def test_hplc_named_components_keep_generator_safe_composition():
     schemas = load_yaml(SPECS["hplc"])["components"]["schemas"]
 
     # The LC log entry adds "elapsed volume" to the core one (GC, DSC): a named
-    # LC record, not a sibling overlay on the CoreLog reference.
+    # LC record, not a sibling overlay on the Log reference.
     log = schemas["liquidChromatographyDocument"]["properties"]["log"]
-    assert log == {"$ref": "#/components/schemas/LiquidChromatographyLog"}
-    elapsed_volume = schemas["LiquidChromatographyLogEntry"]["properties"]["elapsed volume"]
+    assert log == {"$ref": "#/components/schemas/HplcLog"}
+    elapsed_volume = schemas["HplcLogEntry"]["properties"]["elapsed volume"]
     assert elapsed_volume == {"$ref": "./common.yaml#/components/schemas/MillilitersQuantityValue"}
     core = load_yaml(SPECS["hplc"].parent / "core.yaml")["components"]["schemas"]
-    assert "elapsed volume" not in core["CoreLogEntry"]["properties"]
+    assert "elapsed volume" not in core["LogEntry"]["properties"]
 
     # Peak start/end may be a time or a volume: a plain quantity, not a
     # oneOf of unit branches (generators emit anonymous wrapper classes).
-    peak = _spec_and_commons_schemas()["Peak"]
+    peak = _spec_and_commons_schemas()["ChromatographyPeak"]
     for name in ("peak start", "peak end"):
         assert peak["properties"][name] == {"$ref": "./common.yaml#/components/schemas/QuantityValue"}
     # Peak metrics are plain optional properties, not 30 anyOf branches.
@@ -282,8 +282,8 @@ def test_hplc_cubes_use_shared_datacube_without_local_shape_or_unit_wrappers():
     spec = load_yaml(SPECS["hplc"])
     schemas = spec["components"]["schemas"]
     shared_cube_ref = "./datacube.yaml#/components/schemas/AsmDatacube"
+    # The chromatogram cube is the typed one shared with GC (test_gc_schema.py).
     cube_properties = {
-        "chromatogram data cube",
         "mass chromatogram data cube",
         "mass spectrum data cube",
         "three-dimensional mass spectrum data cube",
@@ -320,7 +320,7 @@ def test_hplc_cubes_use_shared_datacube_without_local_shape_or_unit_wrappers():
 
 def test_hplc_deprecations_are_scoped_to_officially_deprecated_properties():
     schemas = load_yaml(SPECS["hplc"])["components"]["schemas"]
-    measurement = schemas["LiquidChromatographyMeasurementDocument"]["properties"]
+    measurement = schemas["HplcMeasurementDocument"]["properties"]
 
     deprecated = {
         name for name, prop in measurement.items() if prop.get("deprecated") is True
@@ -331,7 +331,7 @@ def test_hplc_deprecations_are_scoped_to_officially_deprecated_properties():
         "method version",
     }
     assert measurement["chromatogram data cube"]["$ref"] == (
-        "./datacube.yaml#/components/schemas/AsmDatacube"
+        "./chromatography.yaml#/components/schemas/ChromatogramDataCube"
     )
     assert "deprecated" not in measurement["chromatogram data cube"]
 
@@ -398,20 +398,20 @@ def test_hplc_projection_includes_official_lc_root_property_paths():
     assert "measurement aggregate document" in lc_document["properties"]
     assert "fraction aggregate document" in lc_document["properties"]
     assert "measurement aggregate document" in lc_document["required"]
-    measurement_aggregate = schemas["measurementAggregateDocument"]
+    measurement_aggregate = schemas["HplcMeasurementAggregateDocument"]
     assert lc_document["properties"]["measurement aggregate document"]["$ref"] == (
-        "#/components/schemas/measurementAggregateDocument"
+        "#/components/schemas/HplcMeasurementAggregateDocument"
     )
     assert measurement_aggregate["required"] == ["measurement document"]
     measurement_array = measurement_aggregate["properties"]["measurement document"]
     assert measurement_array["type"] == "array"
     assert measurement_array["minItems"] == 1
     assert measurement_array["items"]["$ref"] == (
-        "#/components/schemas/LiquidChromatographyMeasurementDocument"
+        "#/components/schemas/HplcMeasurementDocument"
     )
     assert "LiquidChromatographyMeasurementAggregateDocument" not in schemas
 
-    measurement_item = schemas["LiquidChromatographyMeasurementDocument"]
+    measurement_item = schemas["HplcMeasurementDocument"]
     assert "device control aggregate document" in measurement_item["required"]
     assert "chromatography column document" in measurement_item["required"]
     sample_ref = measurement_item["properties"]["sample document"]["$ref"]
@@ -425,7 +425,7 @@ def test_hplc_projection_includes_official_lc_root_property_paths():
     assert "sample identifier" in sample_document["required"]
     assert "chromatogram data cube" in measurement_item["properties"]
     cube = measurement_item["properties"]["chromatogram data cube"]
-    assert cube["$ref"] == "./datacube.yaml#/components/schemas/AsmDatacube"
+    assert cube["$ref"] == "./chromatography.yaml#/components/schemas/ChromatogramDataCube"
     assert not {"anyOf", "oneOf", "allOf"} & measurement_item.keys()
     assert {
         "chromatogram data cube",

@@ -277,10 +277,10 @@ gc.yaml ─────────────┴─ bundle_spec()  → target/
    them. Bundling is required: openapi-generator's OAS 3.1 parser dereferences external
    `./core.yaml#/...` refs *inline*, which silently defeats the mappings and re-emits every
    commons class under long path-derived names. Primitive aliases (e.g. `CoreTNamed`) are not
-   mapped because commons has no class for them. A spec schema whose class name (first letter
-   upper-cased) equals that of any commons schema is a hard error: the generators would
-   resolve the name to either class (GC's `processedDataDocument` vs. commons
-   `ProcessedDataDocument`). After generation the commons package is
+   mapped because commons has no class for them. A spec schema whose class name (camelized like
+   the generators, `schema.class_name`) equals that of any commons schema is a hard error: the
+   generators would resolve the name to either class (beta.3 GC's `processedDataDocument` vs.
+   commons `ProcessedDataDocument`). After generation the commons package is
    declared as a dependency (Maven dependency, NuGet `PackageReference`, npm peer dependency,
    Python requirement plus imports; the spec's parent `__init__.py` files are removed because
    they belong to commons). Before generation, missing inline-field descriptions are resolved
@@ -528,9 +528,19 @@ specifications are modeled. They complement (but do not override) the orchestrat
      official schema lacks. A definition specific to one technique stays in its spec.
      `tests/test_spec_coverage.py` fails when one definition has several schemas, or one schema
      stands for several definitions.
-   - **One class name, one schema.** A spec schema never takes the class name (first letter
-     upper-cased) of a commons schema; give a technique-specific definition a technique-prefixed
-     name (`DscDeviceControlDocument`). Generation fails otherwise (`bundle_spec`).
+   - **One class name, one schema, one package.** A class name is the official member name in
+     PascalCase, and its prefix tells which package it comes from, so no two packages export
+     the same name:
+     - `core.yaml`: no prefix, the ASM core definition (`ProcessedDataDocument`, `Log`);
+     - `chromatography.yaml`: `Chromatography` (`ChromatographyPeak`), or `Chromatogram` for
+       the chromatogram cube classes;
+     - `datacube.yaml`: `Asm` (`AsmDatacube`); `common.yaml`: value classes (`QuantityValue`);
+     - a spec: its `SPECS` key (`GcSampleDocument`, `HplcLog`, `DscPeak`), except the
+       documents whose official name already names the technique
+       (`GasChromatographySimpleModel`, `LiquidChromatographyDocument`).
+
+     `tests/test_spec_structure.py` checks the prefixes; generation fails when a spec class
+     takes a commons class name (`bundle_spec`).
    - Renaming or moving a published class is a breaking change: refactor before the final
      release of a version (pre-releases may change), never after (principle 4).
    - Instrument specs (e.g. `gc.yaml`, `dsc.yaml`) should remain focused on a single

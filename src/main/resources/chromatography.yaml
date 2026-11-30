@@ -8,27 +8,27 @@ info:
     processing definitions).
 components:
   schemas:
-    DeviceControlAggregateDocument:
+    ChromatographyDeviceControlAggregateDocument:
       type: object
       properties:
         custom information aggregate document:
-          $ref: ./core.yaml#/components/schemas/CoreCustomInformationAggregateDocument
+          $ref: ./core.yaml#/components/schemas/CustomInformationAggregateDocument
         device control document:
           description: A device control document is a document that encompasses the information associated with control of a device. [Allotrope]
           type: array
           minItems: 1
           items:
-            $ref: '#/components/schemas/DeviceControlDocument'
+            $ref: '#/components/schemas/ChromatographyDeviceControlDocument'
       required:
       - device control document
-    DeviceControlDocument:
+    ChromatographyDeviceControlDocument:
       type: object
       properties:
         brand name:
           description: A brand name is a marketed name given by a maker of a product to a product or class of products, especially a trademark. [Allotrope]
           type: string
         custom information aggregate document:
-          $ref: ./core.yaml#/components/schemas/CoreCustomInformationAggregateDocument
+          $ref: ./core.yaml#/components/schemas/CustomInformationAggregateDocument
         detection duration setting:
           $ref: ./common.yaml#/components/schemas/SecondsQuantityValue
         detection type:
@@ -101,7 +101,7 @@ components:
           maximum: 2147483647
       required:
       - device type
-    SampleIntroductionDocument:
+    ChromatographySampleIntroductionDocument:
       type: object
       properties:
         flow rate setting:
@@ -120,15 +120,15 @@ components:
       required:
       - sample introduction mode setting
       - sample introduction medium
-    MeasurementDataProcessingAggregateDocument:
+    ChromatographyDataProcessingAggregateDocument:
       type: object
       properties:
         data processing document:
           description: A data processing document is a document that encompasses the metadata associated with a data processing operation. [Allotrope]
           type: array
           items:
-            $ref: '#/components/schemas/MeasurementDataProcessingDocument'
-    MeasurementDataProcessingDocument:
+            $ref: '#/components/schemas/ChromatographyDataProcessingDocument'
+    ChromatographyDataProcessingDocument:
       type: object
       properties:
         data processing description:
@@ -137,18 +137,18 @@ components:
         data processing type:
           description: A data processing type is a classification datum that classifies the type of data processing performed. [Allotrope]
           type: string
-    PeakList:
+    ChromatographyPeakList:
       type: object
       properties:
         custom information aggregate document:
-          $ref: ./core.yaml#/components/schemas/CoreCustomInformationAggregateDocument
+          $ref: ./core.yaml#/components/schemas/CustomInformationAggregateDocument
         peak:
           description: A peak is a data region containing a single local extremum in the dependent variable of the distribution function. [Allotrope]
           type: array
           minItems: 0
           items:
-            $ref: '#/components/schemas/Peak'
-    Peak:
+            $ref: '#/components/schemas/ChromatographyPeak'
+    ChromatographyPeak:
       type: object
       properties:
         asymmetry factor measured at 10 % height:
@@ -176,7 +176,7 @@ components:
         chromatographic peak resolution using peak width at half-height:
           $ref: ./common.yaml#/components/schemas/UnitlessQuantityValue
         custom information aggregate document:
-          $ref: ./core.yaml#/components/schemas/CoreCustomInformationAggregateDocument
+          $ref: ./core.yaml#/components/schemas/CustomInformationAggregateDocument
         identifier:
           description: An identifier is a name that identifies (that is, labels the identity of) either a unique object or a unique class of objects, where the "object" or class may be an idea, physical [countable] object (or class thereof), or physical [uncountable] substance (or class thereof). [Wikipedia]
           type: string
@@ -247,47 +247,47 @@ components:
           type: integer
           minimum: 1
           maximum: 2147483647
-    MeasurementProcessedDataAggregateDocument:
+    ChromatographyProcessedDataAggregateDocument:
       type: object
       properties:
         custom information aggregate document:
-          $ref: ./core.yaml#/components/schemas/CoreCustomInformationAggregateDocument
+          $ref: ./core.yaml#/components/schemas/CustomInformationAggregateDocument
         electronic project record:
-          $ref: ./core.yaml#/components/schemas/CoreElectronicProjectRecord
+          $ref: ./core.yaml#/components/schemas/ElectronicProjectRecord
         processed data document:
           description: A processed data document is a document that encompasses the output of some data processing operation. [Allotrope]
           type: array
           minItems: 1
           items:
-            $ref: '#/components/schemas/MeasurementProcessedDataDocument'
+            $ref: '#/components/schemas/ChromatographyProcessedDataDocument'
       required:
       - processed data document
-    MeasurementProcessedDataDocument:
+    ChromatographyProcessedDataDocument:
       type: object
       properties:
         calculated data aggregate document:
-          $ref: ./core.yaml#/components/schemas/CoreCalculatedDataAggregateDocument
+          $ref: ./core.yaml#/components/schemas/CalculatedDataAggregateDocument
         custom information aggregate document:
-          $ref: ./core.yaml#/components/schemas/CoreCustomInformationAggregateDocument
+          $ref: ./core.yaml#/components/schemas/CustomInformationAggregateDocument
         data format specification type:
           description: A data format specification type is a classification datum that classifies the data format used to store data. [Allotrope]
           type: string
         data processing document:
           $ref: ./core.yaml#/components/schemas/DataProcessingDocument
         data source aggregate document:
-          $ref: ./core.yaml#/components/schemas/CoreDataSourceAggregateDocument
+          $ref: ./core.yaml#/components/schemas/DataSourceAggregateDocument
         description:
           description: A description is a proposition about an existing entity. [Allotrope]
           type: string
         electronic project record:
-          $ref: ./core.yaml#/components/schemas/CoreElectronicProjectRecord
+          $ref: ./core.yaml#/components/schemas/ElectronicProjectRecord
         group identifier:
           description: A group identifier is an identifier that identifies some collection or group. [Allotrope]
           type: string
         match result aggregate document:
-          $ref: ./core.yaml#/components/schemas/CoreMatchResultAggregateDocument
+          $ref: ./core.yaml#/components/schemas/MatchResultAggregateDocument
         peak list:
-          $ref: '#/components/schemas/PeakList'
+          $ref: '#/components/schemas/ChromatographyPeakList'
         processed data identifier:
           description: A processed data identifier is an identifier that identifies the data output of some data transformation.. [Allotrope]
           type: string
@@ -295,3 +295,82 @@ components:
           type: integer
           minimum: 1
           maximum: 2147483647
+    ChromatogramDataCube:
+      type: object
+      properties:
+        label:
+          type: string
+        cube-structure:
+          $ref: '#/components/schemas/ChromatogramDatacubeStructure'
+        data:
+          $ref: '#/components/schemas/ChromatogramData'
+      required: [cube-structure, data]
+      description: ASM datacube with the canonical `cube-structure` and `data` properties.
+    ChromatogramData:
+      type: object
+      description: Numeric chromatogram coordinates and measurements; modeled without unions.
+      properties:
+        dimensions:
+          type: array
+          items:
+            type: array
+            items:
+              type: number
+              format: double
+        measures:
+          type: array
+          items:
+            type: array
+            items:
+              type: number
+              format: double
+      required: [dimensions, measures]
+    ChromatogramDatacubeStructure:
+      type: object
+      properties:
+        dimensions:
+          type: array
+          minItems: 1
+          maxItems: 2
+          items:
+            $ref: '#/components/schemas/ChromatogramDimension'
+        measures:
+          type: array
+          minItems: 1
+          maxItems: 1
+          items:
+            $ref: '#/components/schemas/ChromatogramMeasure'
+    ChromatogramDimension:
+      type: object
+      description: >-
+        Chromatogram dimension component. The concept and unit are independently constrained to
+        keep generation to one understandable class; their pairing is not validated here.
+      properties:
+        '@componentDatatype':
+          type: string
+          enum: [double]
+          default: double
+        concept:
+          description: "An idea or notion; a unit of thought."
+          type: string
+          enum: [retention time, retention volume]
+        unit:
+          description: "A unit symbol is a symbol that denotes some unit. [Allotrope]"
+          type: string
+          enum: [s, mL]
+      required: ['@componentDatatype', concept]
+    ChromatogramMeasure:
+      type: object
+      description: Chromatogram measure component.
+      properties:
+        '@componentDatatype':
+          type: string
+          enum: [double]
+          default: double
+        concept:
+          description: "An idea or notion; a unit of thought."
+          type: string
+        unit:
+          description: "A unit symbol is a symbol that denotes some unit. [Allotrope]"
+          type: string
+      required: ['@componentDatatype', concept]

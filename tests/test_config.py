@@ -159,8 +159,8 @@ class TestSpecs:
 
         commons = schemas_referenced_from_commons(SPECS["hplc"])
         assert {
-            "AsmDatacube", "DataSystemDocument", "DeviceControlAggregateDocument",
-            "MeasurementProcessedDataAggregateDocument", "SecondsQuantityValue",
+            "AsmDatacube", "DataSystemDocument", "ChromatographyDeviceControlAggregateDocument",
+            "ChromatographyProcessedDataAggregateDocument", "SecondsQuantityValue",
         } <= commons
         assert "StringValue" not in commons
 
@@ -181,7 +181,7 @@ class TestSpecs:
         assert technique_ref == "#/components/schemas/liquidChromatographyAggregateDocument"
         technique = schemas[technique_ref.rsplit("/", 1)[-1]]
         device_system_ref = technique["properties"]["device system document"]["$ref"]
-        assert device_system_ref == "#/components/schemas/deviceSystemDocument"
+        assert device_system_ref == "#/components/schemas/HplcDeviceSystemDocument"
         device_system = schemas[device_system_ref.rsplit("/", 1)[-1]]["properties"]
         assert {
             "asset management identifier", "brand name", "custom information aggregate document",
@@ -202,16 +202,16 @@ class TestSpecs:
         assert "fraction aggregate document" in lc_document["properties"]
         assert "measurement aggregate document" in lc_document["required"]
 
-        measurement_aggregate = schemas["measurementAggregateDocument"]
+        measurement_aggregate = schemas["HplcMeasurementAggregateDocument"]
         assert lc_document["properties"]["measurement aggregate document"]["$ref"] == (
-            "#/components/schemas/measurementAggregateDocument"
+            "#/components/schemas/HplcMeasurementAggregateDocument"
         )
         assert measurement_aggregate["type"] == "object"
         assert measurement_aggregate["required"] == ["measurement document"]
         measurement = measurement_aggregate["properties"]["measurement document"]
         assert measurement["minItems"] == 1
         assert measurement["items"]["$ref"] == (
-            "#/components/schemas/LiquidChromatographyMeasurementDocument"
+            "#/components/schemas/HplcMeasurementDocument"
         )
         assert {
             "analytical method identifier",
@@ -228,10 +228,10 @@ class TestSpecs:
 
         # Like GC, HPLC has a named measurement item with fields declared
         # directly on the item rather than hidden in a root-level overlay.
-        measurement_item = schemas["LiquidChromatographyMeasurementDocument"]
+        measurement_item = schemas["HplcMeasurementDocument"]
         measurement_properties = measurement_item["properties"]
         sample_ref = measurement_properties["sample document"]["$ref"]
-        assert sample_ref == "#/components/schemas/SampleDocument"
+        assert sample_ref == "#/components/schemas/HplcSampleDocument"
         sample_document = schemas[sample_ref.rsplit("/", 1)[-1]]
         assert sample_document["properties"]["sample identifier"] == {
             "type": "string",
@@ -245,7 +245,7 @@ class TestSpecs:
         assert "injection document" in measurement_properties
         assert "device control aggregate document" in measurement_properties
         assert "processed data aggregate document" in measurement_properties
-        cube_ref = "./datacube.yaml#/components/schemas/AsmDatacube"
+        cube_ref = "./chromatography.yaml#/components/schemas/ChromatogramDataCube"
         assert measurement_properties["chromatogram data cube"]["$ref"] == cube_ref
         assert "LiquidChromatographyChromatogramDataCube" not in schemas
         assert not any(

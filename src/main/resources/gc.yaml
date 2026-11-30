@@ -31,21 +31,21 @@ components:
         analysis sequence document:
           $ref: ./core.yaml#/components/schemas/AnalysisSequenceDocument
         calculated data aggregate document:
-          $ref: ./core.yaml#/components/schemas/CoreCalculatedDataAggregateDocument
+          $ref: ./core.yaml#/components/schemas/CalculatedDataAggregateDocument
         custom information aggregate document:
-          $ref: ./core.yaml#/components/schemas/CoreCustomInformationAggregateDocument
+          $ref: ./core.yaml#/components/schemas/CustomInformationAggregateDocument
         data system document:
           $ref: ./core.yaml#/components/schemas/DataSystemDocument
         device system document:
-          $ref: '#/components/schemas/deviceSystemDocument'
+          $ref: '#/components/schemas/GcDeviceSystemDocument'
         electronic project record:
-          $ref: ./core.yaml#/components/schemas/CoreElectronicProjectRecord
+          $ref: ./core.yaml#/components/schemas/ElectronicProjectRecord
         electronic signature aggregate document:
-          $ref: ./core.yaml#/components/schemas/CoreElectronicSignatureAggregateDocument
+          $ref: ./core.yaml#/components/schemas/ElectronicSignatureAggregateDocument
         processed data aggregate document:
-          $ref: ./core.yaml#/components/schemas/CoreProcessedDataAggregateDocument
+          $ref: ./core.yaml#/components/schemas/ProcessedDataAggregateDocument
         statistics aggregate document:
-          $ref: ./core.yaml#/components/schemas/CoreStatisticsAggregateDocument
+          $ref: ./core.yaml#/components/schemas/StatisticsAggregateDocument
         gas chromatography document:
           description: A gas chromatography document is a document that encompasses the information associated with a gas chromatography run. [Allotrope]
           type: array
@@ -54,7 +54,7 @@ components:
             $ref: '#/components/schemas/gasChromatographyDocument'
       required:
       - gas chromatography document
-    deviceSystemDocument:
+    GcDeviceSystemDocument:
       type: object
       properties:
         detector model number:
@@ -67,7 +67,7 @@ components:
           description: A brand name is a marketed name given by a maker of a product to a product or class of products, especially a trademark. [Allotrope]
           type: string
         custom information aggregate document:
-          $ref: ./core.yaml#/components/schemas/CoreCustomInformationAggregateDocument
+          $ref: ./core.yaml#/components/schemas/CustomInformationAggregateDocument
         description:
           description: A description is a proposition about an existing entity. [Allotrope]
           type: string
@@ -102,16 +102,16 @@ components:
           description: Analyst is measurement metadata about the name or identifier of a person that has the role of an analyst in the measurement. [Allotrope]
           type: string
         custom information aggregate document:
-          $ref: ./core.yaml#/components/schemas/CoreCustomInformationAggregateDocument
+          $ref: ./core.yaml#/components/schemas/CustomInformationAggregateDocument
         device method identifier:
           description: A device method identifier is an identifier that identifies the device method used in a process. [Allotrope]
           type: string
         electronic project record:
-          $ref: ./core.yaml#/components/schemas/CoreElectronicProjectRecord
+          $ref: ./core.yaml#/components/schemas/ElectronicProjectRecord
         log:
-          $ref: ./core.yaml#/components/schemas/CoreLog
+          $ref: ./core.yaml#/components/schemas/Log
         measurement aggregate document:
-          $ref: '#/components/schemas/measurementAggregateDocument'
+          $ref: '#/components/schemas/GcMeasurementAggregateDocument'
         submitter:
           description: Submitter is measurement metadata about the name or identifier of a person that has the role of a submitter in the measurement. [Allotrope]
           type: string
@@ -119,41 +119,41 @@ components:
       - analyst
       - device method identifier
       - measurement aggregate document
-    measurementAggregateDocument:
+    GcMeasurementAggregateDocument:
       type: object
       properties:
         analytical method identifier:
           description: An analytical method identifier is an identifier that identifies the analytical method used in a measurement. [Allotrope]
           type: string
         calculated data aggregate document:
-          $ref: ./core.yaml#/components/schemas/CoreCalculatedDataAggregateDocument
+          $ref: ./core.yaml#/components/schemas/CalculatedDataAggregateDocument
         custom information aggregate document:
-          $ref: ./core.yaml#/components/schemas/CoreCustomInformationAggregateDocument
+          $ref: ./core.yaml#/components/schemas/CustomInformationAggregateDocument
         diagnostic trace aggregate document:
           $ref: ./core.yaml#/components/schemas/DiagnosticTraceAggregateDocument
         error aggregate document:
-          $ref: ./core.yaml#/components/schemas/CoreErrorAggregateDocument
+          $ref: ./core.yaml#/components/schemas/ErrorAggregateDocument
         experimental data identifier:
           description: An experiment data identifier is an identifier that identifies some experiment data. [Allotrope]
           type: string
         image aggregate document:
-          $ref: ./core.yaml#/components/schemas/CoreImageAggregateDocument
+          $ref: ./core.yaml#/components/schemas/ImageAggregateDocument
         measurement document:
           description: A measurement document is a document that encompasses the information associated with a measurement. [Allotrope]
           type: array
           minItems: 1
           items:
-            $ref: '#/components/schemas/measurementDocument'
+            $ref: '#/components/schemas/GcMeasurementDocument'
         method version:
           description: A method version is a version number that identifies a method. [Allotrope]
           type: string
         processed data aggregate document:
-          $ref: ./core.yaml#/components/schemas/CoreProcessedDataAggregateDocument
+          $ref: ./core.yaml#/components/schemas/ProcessedDataAggregateDocument
         statistics aggregate document:
-          $ref: ./core.yaml#/components/schemas/CoreStatisticsAggregateDocument
+          $ref: ./core.yaml#/components/schemas/StatisticsAggregateDocument
       required:
       - measurement document
-    measurementDocument:
+    GcMeasurementDocument:
       type: object
       properties:
         absorption profile data cube:
@@ -165,28 +165,28 @@ components:
           deprecated: true
           type: string
         calculated data aggregate document:
-          $ref: ./core.yaml#/components/schemas/CoreCalculatedDataAggregateDocument
+          $ref: ./core.yaml#/components/schemas/CalculatedDataAggregateDocument
         chromatogram data cube:
-          $ref: '#/components/schemas/ChromatogramDataCube'
+          $ref: ./chromatography.yaml#/components/schemas/ChromatogramDataCube
         chromatography column document:
-          $ref: '#/components/schemas/chromatographyColumnDocument'
+          $ref: '#/components/schemas/GcChromatographyColumnDocument'
         custom information aggregate document:
-          $ref: ./core.yaml#/components/schemas/CoreCustomInformationAggregateDocument
+          $ref: ./core.yaml#/components/schemas/CustomInformationAggregateDocument
         data processing aggregate document:
-          $ref: ./chromatography.yaml#/components/schemas/MeasurementDataProcessingAggregateDocument
+          $ref: ./chromatography.yaml#/components/schemas/ChromatographyDataProcessingAggregateDocument
         detection type:
           description: "A detection type is a classification datum that classifies the type of detection performed by the detector.. [Allotrope]"
           type: string
         device control aggregate document:
-          $ref: ./chromatography.yaml#/components/schemas/DeviceControlAggregateDocument
+          $ref: ./chromatography.yaml#/components/schemas/ChromatographyDeviceControlAggregateDocument
         duration:
           $ref: ./common.yaml#/components/schemas/SecondsQuantityValue
         electronic project record:
-          $ref: ./core.yaml#/components/schemas/CoreElectronicProjectRecord
+          $ref: ./core.yaml#/components/schemas/ElectronicProjectRecord
         electropherogram data cube:
           $ref: ./datacube.yaml#/components/schemas/AsmDatacube
         error aggregate document:
-          $ref: ./core.yaml#/components/schemas/CoreErrorAggregateDocument
+          $ref: ./core.yaml#/components/schemas/ErrorAggregateDocument
         experimental data identifier:
           description: An experiment data identifier is an identifier that identifies some experiment data. [Allotrope]
           deprecated: true
@@ -198,11 +198,11 @@ components:
         fluorescence excitation spectrum data cube:
           $ref: ./datacube.yaml#/components/schemas/AsmDatacube
         fragmentation aggregate document:
-          $ref: '#/components/schemas/fragmentationAggregateDocument'
+          $ref: '#/components/schemas/GcFragmentationAggregateDocument'
         image aggregate document:
-          $ref: ./core.yaml#/components/schemas/CoreImageAggregateDocument
+          $ref: ./core.yaml#/components/schemas/ImageAggregateDocument
         injection document:
-          $ref: '#/components/schemas/injectionDocument'
+          $ref: '#/components/schemas/GcInjectionDocument'
         mass chromatogram data cube:
           $ref: ./datacube.yaml#/components/schemas/AsmDatacube
         mass spectrum data cube:
@@ -217,13 +217,13 @@ components:
           deprecated: true
           type: string
         processed data aggregate document:
-          $ref: ./chromatography.yaml#/components/schemas/MeasurementProcessedDataAggregateDocument
+          $ref: ./chromatography.yaml#/components/schemas/ChromatographyProcessedDataAggregateDocument
         sample document:
-          $ref: '#/components/schemas/sampleDocument'
+          $ref: '#/components/schemas/GcSampleDocument'
         sample introduction document:
-          $ref: ./chromatography.yaml#/components/schemas/SampleIntroductionDocument
+          $ref: ./chromatography.yaml#/components/schemas/ChromatographySampleIntroductionDocument
         statistics aggregate document:
-          $ref: ./core.yaml#/components/schemas/CoreStatisticsAggregateDocument
+          $ref: ./core.yaml#/components/schemas/StatisticsAggregateDocument
         three-dimensional mass spectrum data cube:
           $ref: ./datacube.yaml#/components/schemas/AsmDatacube
         three-dimensional ultraviolet spectrum data cube:
@@ -233,7 +233,7 @@ components:
       required:
       - injection document
       - chromatography column document
-    chromatographyColumnDocument:
+    GcChromatographyColumnDocument:
       type: object
       properties:
         chromatography column chemistry type:
@@ -270,14 +270,14 @@ components:
         column inner diameter:
           $ref: ./common.yaml#/components/schemas/MillimetersQuantityValue
         custom information aggregate document:
-          $ref: ./core.yaml#/components/schemas/CoreCustomInformationAggregateDocument
+          $ref: ./core.yaml#/components/schemas/CustomInformationAggregateDocument
         product manufacturer:
           description: A product manufacturer is a symbol that denotes the organizational entity manufacturing some entity with a product role (economic). [Allotrope]
           type: string
         written name:
           description: A textual entity that denotes a particular in reality. [IAO]
           type: string
-    injectionDocument:
+    GcInjectionDocument:
       type: object
       properties:
         injection identifier:
@@ -293,14 +293,14 @@ components:
       - injection volume setting
       - injection identifier
       - injection time
-    sampleDocument:
+    GcSampleDocument:
       type: object
       properties:
         batch identifier:
           description: A batch identifier is an identifier that identifies a batch. [Allotrope]
           type: string
         custom information aggregate document:
-          $ref: ./core.yaml#/components/schemas/CoreCustomInformationAggregateDocument
+          $ref: ./core.yaml#/components/schemas/CustomInformationAggregateDocument
         description:
           description: A description is a proposition about an existing entity. [Allotrope]
           type: string
@@ -339,7 +339,7 @@ components:
         written name:
           description: "A textual entity that denotes a particular in reality. [IAO]"
           type: string
-    fragmentationAggregateDocument:
+    GcFragmentationAggregateDocument:
       type: object
       properties:
         fragmentation document:
@@ -347,10 +347,10 @@ components:
           type: array
           minItems: 1
           items:
-            $ref: '#/components/schemas/fragmentationDocument'
+            $ref: '#/components/schemas/GcFragmentationDocument'
       required:
       - fragmentation document
-    fragmentationDocument:
+    GcFragmentationDocument:
       type: object
       properties:
         collision energy:
@@ -366,12 +366,12 @@ components:
           description: "A mass spectrum level is a count of the current stage in a multiple-stage mass spectrometry process. [Allotrope]"
           type: string
         precursor ion aggregate document:
-          $ref: '#/components/schemas/precursorIonAggregateDocument'
+          $ref: '#/components/schemas/GcPrecursorIonAggregateDocument'
         '@index':
           type: integer
           minimum: 1
           maximum: 2147483647
-    precursorIonAggregateDocument:
+    GcPrecursorIonAggregateDocument:
       type: object
       properties:
         precursor ion document:
@@ -379,8 +379,8 @@ components:
           type: array
           minItems: 1
           items:
-            $ref: '#/components/schemas/precursorIonDocument'
-    precursorIonDocument:
+            $ref: '#/components/schemas/GcPrecursorIonDocument'
+    GcPrecursorIonDocument:
       type: object
       properties:
         charge state:
@@ -393,82 +393,3 @@ components:
           type: integer
           minimum: 1
           maximum: 2147483647
-    ChromatogramDataCube:
-      type: object
-      properties:
-        label:
-          type: string
-        cube-structure:
-          $ref: '#/components/schemas/ChromatogramDatacubeStructure'
-        data:
-          $ref: '#/components/schemas/ChromatogramData'
-      required: [cube-structure, data]
-      description: ASM datacube with the canonical `cube-structure` and `data` properties.
-    ChromatogramData:
-      type: object
-      description: Numeric chromatogram coordinates and measurements; modeled without unions.
-      properties:
-        dimensions:
-          type: array
-          items:
-            type: array
-            items:
-              type: number
-              format: double
-        measures:
-          type: array
-          items:
-            type: array
-            items:
-              type: number
-              format: double
-      required: [dimensions, measures]
-    ChromatogramDatacubeStructure:
-      type: object
-      properties:
-        dimensions:
-          type: array
-          minItems: 1
-          maxItems: 2
-          items:
-            $ref: '#/components/schemas/ChromatogramDimension'
-        measures:
-          type: array
-          minItems: 1
-          maxItems: 1
-          items:
-            $ref: '#/components/schemas/ChromatogramMeasure'
-    ChromatogramDimension:
-      type: object
-      description: >-
-        Simple GC dimension component. The concept and unit are independently constrained to
-        keep generation to one understandable class; their pairing is not validated here.
-      properties:
-        '@componentDatatype':
-          type: string
-          enum: [double]
-          default: double
-        concept:
-          description: "An idea or notion; a unit of thought."
-          type: string
-          enum: [retention time, retention volume]
-        unit:
-          description: "A unit symbol is a symbol that denotes some unit. [Allotrope]"
-          type: string
-          enum: [s, mL]
-      required: ['@componentDatatype', concept]
-    ChromatogramMeasure:
-      type: object
-      description: Simple numeric GC measure component.
-      properties:
-        '@componentDatatype':
-          type: string
-          enum: [double]
-          default: double
-        concept:
-          description: "An idea or notion; a unit of thought."
-          type: string
-        unit:
-          description: "A unit symbol is a symbol that denotes some unit. [Allotrope]"
-          type: string
-      required: ['@componentDatatype', concept]
