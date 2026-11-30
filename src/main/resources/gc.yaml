@@ -6,9 +6,7 @@ info:
 
     Models (ASM) for Gas Chromatography (GC), based on the REC/2026/09 tabular model.
 
-
     They rely on the Allotrope Foundation ontologies and data models.
-
 
     The classes are generated from the YAML schemas using OpenAPI Generator.
 
@@ -32,8 +30,22 @@ components:
       properties:
         analysis sequence document:
           $ref: ./core.yaml#/components/schemas/AnalysisSequenceDocument
+        calculated data aggregate document:
+          $ref: ./core.yaml#/components/schemas/CoreCalculatedDataAggregateDocument
+        custom information aggregate document:
+          $ref: ./core.yaml#/components/schemas/CoreCustomInformationAggregateDocument
+        data system document:
+          $ref: ./core.yaml#/components/schemas/DataSystemDocument
         device system document:
           $ref: '#/components/schemas/deviceSystemDocument'
+        electronic project record:
+          $ref: ./core.yaml#/components/schemas/CoreElectronicProjectRecord
+        electronic signature aggregate document:
+          $ref: ./core.yaml#/components/schemas/CoreElectronicSignatureAggregateDocument
+        processed data aggregate document:
+          $ref: ./core.yaml#/components/schemas/CoreProcessedDataAggregateDocument
+        statistics aggregate document:
+          $ref: ./core.yaml#/components/schemas/CoreStatisticsAggregateDocument
         gas chromatography document:
           description: A gas chromatography document is a document that encompasses the information associated with a gas chromatography run. [Allotrope]
           type: array
@@ -64,7 +76,7 @@ components:
           type: array
           minItems: 1
           items:
-            $ref: '#/components/schemas/deviceDocument'
+            $ref: ./core.yaml#/components/schemas/DeviceDocument
         device identifier:
           description: A device identifier is an identifier that identifies some device. [Allotrope]
           type: string
@@ -83,48 +95,21 @@ components:
         pump model number:
           description: A pump model number is a model number that denotes some class of pumps. [Allotrope]
           type: string
-    deviceDocument:
-      type: object
-      properties:
-        brand name:
-          description: A brand name is a marketed name given by a maker of a product to a product or class of products, especially a trademark. [Allotrope]
-          type: string
-        device identifier:
-          description: A device identifier is an identifier that identifies some device. [Allotrope]
-          type: string
-        device type:
-          description: A device type is a classification datum that classifies the type of device used. [Allotrope]
-          type: string
-        equipment serial number:
-          description: Equipment serial number is a serial number that identifies an equipment used in the measuring by its serial number. [Allotrope]
-          type: string
-        firmware version:
-          description: A firmware version is a version number that identifies the firmware of a device. [Allotrope]
-          type: string
-        model number:
-          description: A model number is an information content entity specifically borne by catalogs, design specifications, advertising materials, inventory systems and similar that is about manufactured objects of the same class. The model number is an alternative term for the class. [IAO]
-          type: string
-        product manufacturer:
-          description: A product manufacturer is a symbol that denotes the organizational entity manufacturing some entity with a product role (economic). [Allotrope]
-          type: string
-        written name:
-          description: A textual entity that denotes a particular in reality. [IAO]
-          type: string
-        '@index':
-          type: integer
-          minimum: 1
-          maximum: 2147483647
-      required:
-      - device type
     gasChromatographyDocument:
       type: object
       properties:
         analyst:
           description: Analyst is measurement metadata about the name or identifier of a person that has the role of an analyst in the measurement. [Allotrope]
           type: string
+        custom information aggregate document:
+          $ref: ./core.yaml#/components/schemas/CoreCustomInformationAggregateDocument
         device method identifier:
           description: A device method identifier is an identifier that identifies the device method used in a process. [Allotrope]
           type: string
+        electronic project record:
+          $ref: ./core.yaml#/components/schemas/CoreElectronicProjectRecord
+        log:
+          $ref: ./core.yaml#/components/schemas/CoreLog
         measurement aggregate document:
           $ref: '#/components/schemas/measurementAggregateDocument'
         submitter:
@@ -137,52 +122,117 @@ components:
     measurementAggregateDocument:
       type: object
       properties:
+        analytical method identifier:
+          description: An analytical method identifier is an identifier that identifies the analytical method used in a measurement. [Allotrope]
+          type: string
+        calculated data aggregate document:
+          $ref: ./core.yaml#/components/schemas/CoreCalculatedDataAggregateDocument
+        custom information aggregate document:
+          $ref: ./core.yaml#/components/schemas/CoreCustomInformationAggregateDocument
         diagnostic trace aggregate document:
-          $ref: '#/components/schemas/diagnosticTraceAggregateDocument'
+          $ref: ./core.yaml#/components/schemas/DiagnosticTraceAggregateDocument
+        error aggregate document:
+          $ref: ./core.yaml#/components/schemas/CoreErrorAggregateDocument
+        experimental data identifier:
+          description: An experiment data identifier is an identifier that identifies some experiment data. [Allotrope]
+          type: string
+        image aggregate document:
+          $ref: ./core.yaml#/components/schemas/CoreImageAggregateDocument
         measurement document:
           description: A measurement document is a document that encompasses the information associated with a measurement. [Allotrope]
           type: array
           minItems: 1
           items:
             $ref: '#/components/schemas/measurementDocument'
+        method version:
+          description: A method version is a version number that identifies a method. [Allotrope]
+          type: string
+        processed data aggregate document:
+          $ref: ./core.yaml#/components/schemas/CoreProcessedDataAggregateDocument
+        statistics aggregate document:
+          $ref: ./core.yaml#/components/schemas/CoreStatisticsAggregateDocument
       required:
       - measurement document
     measurementDocument:
       type: object
       properties:
+        absorption profile data cube:
+          $ref: ./datacube.yaml#/components/schemas/AsmDatacube
+        absorption spectrum data cube:
+          $ref: ./datacube.yaml#/components/schemas/AsmDatacube
+        analytical method identifier:
+          description: An analytical method identifier is an identifier that identifies the analytical method used in a measurement. [Allotrope]
+          deprecated: true
+          type: string
+        calculated data aggregate document:
+          $ref: ./core.yaml#/components/schemas/CoreCalculatedDataAggregateDocument
         chromatogram data cube:
           $ref: '#/components/schemas/ChromatogramDataCube'
         chromatography column document:
           $ref: '#/components/schemas/chromatographyColumnDocument'
+        custom information aggregate document:
+          $ref: ./core.yaml#/components/schemas/CoreCustomInformationAggregateDocument
+        data processing aggregate document:
+          $ref: ./chromatography.yaml#/components/schemas/MeasurementDataProcessingAggregateDocument
         detection type:
           description: "A detection type is a classification datum that classifies the type of detection performed by the detector.. [Allotrope]"
           type: string
         device control aggregate document:
-          $ref: '#/components/schemas/deviceControlAggregateDocument'
+          $ref: ./chromatography.yaml#/components/schemas/DeviceControlAggregateDocument
+        duration:
+          $ref: ./common.yaml#/components/schemas/SecondsQuantityValue
+        electronic project record:
+          $ref: ./core.yaml#/components/schemas/CoreElectronicProjectRecord
+        electropherogram data cube:
+          $ref: ./datacube.yaml#/components/schemas/AsmDatacube
+        error aggregate document:
+          $ref: ./core.yaml#/components/schemas/CoreErrorAggregateDocument
+        experimental data identifier:
+          description: An experiment data identifier is an identifier that identifies some experiment data. [Allotrope]
+          deprecated: true
+          type: string
+        fluorescence emission profile data cube:
+          $ref: ./datacube.yaml#/components/schemas/AsmDatacube
+        fluorescence emission spectrum data cube:
+          $ref: ./datacube.yaml#/components/schemas/AsmDatacube
+        fluorescence excitation spectrum data cube:
+          $ref: ./datacube.yaml#/components/schemas/AsmDatacube
+        fragmentation aggregate document:
+          $ref: '#/components/schemas/fragmentationAggregateDocument'
+        image aggregate document:
+          $ref: ./core.yaml#/components/schemas/CoreImageAggregateDocument
         injection document:
           $ref: '#/components/schemas/injectionDocument'
+        mass chromatogram data cube:
+          $ref: ./datacube.yaml#/components/schemas/AsmDatacube
+        mass spectrum data cube:
+          $ref: ./datacube.yaml#/components/schemas/AsmDatacube
+        measurement identifier:
+          description: Measurement id is measurement metadata that identifies the measuring run. [Allotrope]
+          type: string
+        measurement time:
+          $ref: ./common.yaml#/components/schemas/DateTimeStampValue
+        method version:
+          description: A method version is a version number that identifies a method. [Allotrope]
+          deprecated: true
+          type: string
         processed data aggregate document:
-          $ref: '#/components/schemas/processedDataAggregateDocument'
+          $ref: ./chromatography.yaml#/components/schemas/MeasurementProcessedDataAggregateDocument
         sample document:
           $ref: '#/components/schemas/sampleDocument'
+        sample introduction document:
+          $ref: ./chromatography.yaml#/components/schemas/SampleIntroductionDocument
+        statistics aggregate document:
+          $ref: ./core.yaml#/components/schemas/CoreStatisticsAggregateDocument
+        three-dimensional mass spectrum data cube:
+          $ref: ./datacube.yaml#/components/schemas/AsmDatacube
+        three-dimensional ultraviolet spectrum data cube:
+          $ref: ./datacube.yaml#/components/schemas/AsmDatacube
+        transmittance spectrum data cube:
+          $ref: ./datacube.yaml#/components/schemas/AsmDatacube
       required:
       - injection document
       - chromatography column document
-    processedDataAggregateDocument:
-      type: object
-      properties:
-        processed data document:
-          description: A processed data document is a document that encompasses the output of some data processing operation. [Allotrope]
-          type: array
-          items:
-            $ref: '#/components/schemas/processedDataDocument'
-    processedDataDocument:
-      type: object
-      properties:
-        match result aggregate document:
-          $ref: ./core.yaml#/components/schemas/CoreMatchResultAggregateDocument
-        peak list:
-          $ref: '#/components/schemas/peakList'
     chromatographyColumnDocument:
       type: object
       properties:
@@ -243,192 +293,106 @@ components:
       - injection volume setting
       - injection identifier
       - injection time
-    deviceControlAggregateDocument:
-      type: object
-      properties:
-        device control document:
-          description: A device control document is a document that encompasses the information associated with control of a device. [Allotrope]
-          type: array
-          minItems: 1
-          items:
-            $ref: '#/components/schemas/deviceControlDocument'
-      required:
-      - device control document
-    deviceControlDocument:
-      type: object
-      properties:
-        brand name:
-          description: A brand name is a marketed name given by a maker of a product to a product or class of products, especially a trademark. [Allotrope]
-          type: string
-        custom information aggregate document:
-          $ref: ./core.yaml#/components/schemas/CoreCustomInformationAggregateDocument
-        detection type:
-          description: A detection type is a classification datum that classifies the type of detection performed by the detector.. [Allotrope]
-          type: string
-        detector offset setting:
-          $ref: ./common.yaml#/components/schemas/QuantityValue
-        detector sampling rate setting:
-          $ref: ./common.yaml#/components/schemas/HertzQuantityValue
-        device identifier:
-          description: A device identifier is an identifier that identifies some device. [Allotrope]
-          type: string
-        device type:
-          description: A device type is a classification datum that classifies the type of device used. [Allotrope]
-          type: string
-        equipment serial number:
-          description: Equipment serial number is a serial number that identifies an equipment used in the measuring by its serial number. [Allotrope]
-          type: string
-        firmware version:
-          description: A firmware version is a version number that identifies the firmware of a device. [Allotrope]
-          type: string
-        model number:
-          description: A model number is an information content entity specifically borne by catalogs, design specifications, advertising materials, inventory systems and similar that is about manufactured objects of the same class. The model number is an alternative term for the class. [IAO]
-          type: string
-        product manufacturer:
-          description: A product manufacturer is a symbol that denotes the organizational entity manufacturing some entity with a product role (economic). [Allotrope]
-          type: string
-        '@index':
-          type: integer
-          minimum: 1
-          maximum: 2147483647
-      required:
-      - device type
     sampleDocument:
       type: object
       properties:
         batch identifier:
           description: A batch identifier is an identifier that identifies a batch. [Allotrope]
           type: string
+        custom information aggregate document:
+          $ref: ./core.yaml#/components/schemas/CoreCustomInformationAggregateDocument
+        description:
+          description: A description is a proposition about an existing entity. [Allotrope]
+          type: string
+        location identifier:
+          description: A location identifier is an identifier that identifies some location or site. [Allotrope]
+          type: string
+        material identifier:
+          description: A material identifier is a identifier that identifies a material. [Allotrope]
+          type: string
         sample identifier:
           description: "Sample id is a measurement metadata that identifies a sample being measured. [Allotrope]"
           type: string
+        sample preparation description:
+          description: A sample preparation description is a description of the sample preparation process. [Allotrope]
+          type: string
+        sample role type:
+          description: A sample role type is a classification datum that classifies samples by the type of  sample role in the experiment. [Allotrope]
+          type: string
+          enum:
+          - control sample role
+          - standard sample role
+          - validation sample role
+          - experiment sample role
+          - sample role
+          - spiked sample role
+          - blank role
+          - unknown sample role
+          - calibration sample role
+          - unspiked sample role
+          - specimen role
+          - quality control sample role
+          - reference sample role
         sampling type:
           description: A sampling type is a classification datum that classifies the type of sampling approach used to take a sample. [Allotrope]
           type: string
         written name:
           description: "A textual entity that denotes a particular in reality. [IAO]"
           type: string
-    peakList:
+    fragmentationAggregateDocument:
       type: object
       properties:
-        custom information aggregate document:
-          $ref: ./core.yaml#/components/schemas/CoreCustomInformationAggregateDocument
-        peak:
-          description: A peak is a data region containing a single local extremum in the dependent variable of the distribution function. [Allotrope]
+        fragmentation document:
+          description: "A fragmentation document is a document that encompasses the information associated with some fragmentation. [Allotrope]"
           type: array
-          minItems: 0
+          minItems: 1
           items:
-            $ref: '#/components/schemas/peak'
-    peak:
+            $ref: '#/components/schemas/fragmentationDocument'
+      required:
+      - fragmentation document
+    fragmentationDocument:
       type: object
       properties:
-        capacity factor (chromatography):
-          $ref: ./common.yaml#/components/schemas/UnitlessQuantityValue
-        chromatographic peak resolution:
-          $ref: ./common.yaml#/components/schemas/UnitlessQuantityValue
-        chromatographic peak resolution using baseline peak widths:
-          $ref: ./common.yaml#/components/schemas/UnitlessQuantityValue
-        chromatographic peak resolution using statistical moments:
-          $ref: ./common.yaml#/components/schemas/UnitlessQuantityValue
-        chromatographic peak resolution using peak width at half-height:
-          $ref: ./common.yaml#/components/schemas/UnitlessQuantityValue
-        custom information aggregate document:
-          $ref: ./core.yaml#/components/schemas/CoreCustomInformationAggregateDocument
-        identifier:
-          description: An identifier is a name that identifies (that is, labels the identity of) either a unique object or a unique class of objects, where the "object" or class may be an idea, physical [countable] object (or class thereof), or physical [uncountable] substance (or class thereof). [Wikipedia]
+        collision energy:
+          $ref: ./common.yaml#/components/schemas/ElectronVoltsQuantityValue
+        isolation window lower limit:
+          $ref: ./common.yaml#/components/schemas/MassToChargeQuantityValue
+        isolation window upper limit:
+          $ref: ./common.yaml#/components/schemas/MassToChargeQuantityValue
+        mass spectrum identifier:
+          description: "A mass spectrum identifier is an identifier that identifies some mass spectrum. [Allotrope]"
           type: string
-        number of theoretical plates measured at 60.7 % of peak height:
-          $ref: ./common.yaml#/components/schemas/UnitlessQuantityValue
-        number of theoretical plates measured at 13.4 % of peak height:
-          $ref: ./common.yaml#/components/schemas/UnitlessQuantityValue
-        number of theoretical plates measured at 32.4 % of peak height:
-          $ref: ./common.yaml#/components/schemas/UnitlessQuantityValue
-        number of theoretical plates measured at 4.4 % of peak height:
-          $ref: ./common.yaml#/components/schemas/UnitlessQuantityValue
-        number of theoretical plates by tangent method:
-          $ref: ./common.yaml#/components/schemas/UnitlessQuantityValue
-        number of theoretical plates by peak width at half height:
-          $ref: ./common.yaml#/components/schemas/UnitlessQuantityValue
-        number of theoretical plates by peak width at half height (JP14):
-          $ref: ./common.yaml#/components/schemas/UnitlessQuantityValue
-        number of theoretical plates (chromatography):
-          $ref: ./common.yaml#/components/schemas/UnitlessQuantityValue
-        peak area:
-          $ref: ./common.yaml#/components/schemas/QuantityValue
-        peak end:
-          $ref: ./common.yaml#/components/schemas/QuantityValue
-        peak height:
-          $ref: ./common.yaml#/components/schemas/QuantityValue
-        peak selectivity (chromatography):
-          $ref: ./common.yaml#/components/schemas/UnitlessQuantityValue
-        peak start:
-          $ref: ./common.yaml#/components/schemas/QuantityValue
-        peak width at 4.4 % of height:
-          $ref: ./common.yaml#/components/schemas/SecondsQuantityValue
-        peak width at 32.4 % of height:
-          $ref: ./common.yaml#/components/schemas/SecondsQuantityValue
-        peak width at half height:
-          $ref: ./common.yaml#/components/schemas/SecondsQuantityValue
-        peak width at baseline:
-          $ref: ./common.yaml#/components/schemas/SecondsQuantityValue
-        peak width at 10 % of height:
-          $ref: ./common.yaml#/components/schemas/SecondsQuantityValue
-        peak width at 5 % of height:
-          $ref: ./common.yaml#/components/schemas/SecondsQuantityValue
-        peak width at 13.4 % of height:
-          $ref: ./common.yaml#/components/schemas/SecondsQuantityValue
-        peak width at 60.7 % of height:
-          $ref: ./common.yaml#/components/schemas/SecondsQuantityValue
-        peak width at inflection:
-          $ref: ./common.yaml#/components/schemas/SecondsQuantityValue
-        peak width:
-          $ref: ./common.yaml#/components/schemas/SecondsQuantityValue
-        relative peak area:
-          $ref: ./common.yaml#/components/schemas/PercentQuantityValue
-        relative peak height:
-          $ref: ./common.yaml#/components/schemas/PercentQuantityValue
-        retention time:
-          $ref: ./common.yaml#/components/schemas/SecondsQuantityValue
-        retention volume:
-          $ref: ./common.yaml#/components/schemas/MillilitersQuantityValue
-        statistical skew (chromatography):
-          $ref: ./common.yaml#/components/schemas/UnitlessQuantityValue
-        written name:
-          description: A textual entity that denotes a particular in reality. [IAO]
+        mass spectrum level:
+          description: "A mass spectrum level is a count of the current stage in a multiple-stage mass spectrometry process. [Allotrope]"
           type: string
+        precursor ion aggregate document:
+          $ref: '#/components/schemas/precursorIonAggregateDocument'
         '@index':
           type: integer
           minimum: 1
           maximum: 2147483647
-    diagnosticTraceAggregateDocument:
+    precursorIonAggregateDocument:
       type: object
       properties:
-        custom information aggregate document:
-          $ref: ./core.yaml#/components/schemas/CoreCustomInformationAggregateDocument
-        diagnostic trace document:
-          description: A diagnostic trace document is a document that encapsulates the information associated with a diagnostic trace. [Allotrope]
+        precursor ion document:
+          description: "A precursor ion document is a document that encompasses the information associated with some precursor ion. [Allotrope]"
           type: array
-          minItems: 0
+          minItems: 1
           items:
-            $ref: '#/components/schemas/diagnosticTraceDocument'
-      required:
-      - diagnostic trace document
-    diagnosticTraceDocument:
+            $ref: '#/components/schemas/precursorIonDocument'
+    precursorIonDocument:
       type: object
       properties:
-        custom information aggregate document:
-          $ref: ./core.yaml#/components/schemas/CoreCustomInformationAggregateDocument
-        data cube:
-          $ref: ./datacube.yaml#/components/schemas/AsmDatacube
-        description:
-          description: A description is a proposition about an existing entity. [Allotrope]
-          type: string
-      required:
-      - description
-      # Official schema: any member whose name ends with "data cube" is a datacube
-      # (e.g. "pH data cube"); the common "data cube" is declared explicitly.
-      additionalProperties:
-        $ref: ./datacube.yaml#/components/schemas/AsmDatacube
+        charge state:
+          $ref: ./common.yaml#/components/schemas/UnitlessQuantityValue
+        intensity:
+          $ref: ./common.yaml#/components/schemas/UnitlessQuantityValue
+        m/z:
+          $ref: ./common.yaml#/components/schemas/MassToChargeQuantityValue
+        '@index':
+          type: integer
+          minimum: 1
+          maximum: 2147483647
     ChromatogramDataCube:
       type: object
       properties:

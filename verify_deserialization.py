@@ -79,7 +79,6 @@ KNOWN_EXAMPLE_DEVIATIONS: dict[str, tuple[tuple[str, str, str], ...]] = {
          "the schema declares peak list only under processed data document[]"),
         ("chromatography column document", "chromatography column film thickness",
          "not a chromatography column document property in the schema"),
-        ("sample document", "description", "not a sample document property in the schema"),
         ("match result document", "InChiKey molecular structure",
          "misspelling of the declared 'InChIKey molecular structure'"),
         ("match result document", "peak identifier", "not a match result document property"),

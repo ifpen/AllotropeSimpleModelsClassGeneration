@@ -321,6 +321,15 @@ structure`) are listed, with their reason, in `KNOWN_EXAMPLE_DEVIATIONS` and
 removed before probing; every removal is printed. Maven, the .NET SDK, Node.js
 and Python must be available, plus NuGet and npm registry access.
 
+The examples use only part of each schema, so `tests/test_spec_coverage.py`
+checks the remainder: every member that the official schema of the spec's
+`$asm.manifest` declares must be modeled by the spec, and no
+`KNOWN_EXAMPLE_DEVIATIONS` entry may name a declared member. It also checks that
+each official definition is modeled by one schema: documents that several
+techniques take from shared ASM schemas (data system, device, peak …) live once
+in the commons bricks (`core.yaml`, or `chromatography.yaml` for GC and LC) and
+are published once, in the commons package.
+
 During instrument-spec generation, missing field descriptions are resolved from
 the Allotrope Foundation Ontology through the EMBL-EBI OLS API. The first run
 downloads the ontology and caches it under `target/ontology-cache/`; subsequent

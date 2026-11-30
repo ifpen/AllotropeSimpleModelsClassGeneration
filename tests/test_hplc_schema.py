@@ -8,11 +8,25 @@ from pathlib import Path
 import pytest
 
 from allotrope_gen.asm import latest_lc_schema, require_asm_repository
-from allotrope_gen.config import SPECS
+from allotrope_gen.config import COMMON_YAML_FILES, SPECS
+from allotrope_gen.coverage import spec_property_paths
 from allotrope_gen.schema import load_yaml
 
 
 RESOURCES = SPECS["hplc"].parent
+
+
+def _spec_and_commons_schemas() -> dict[str, dict]:
+    """Return the HPLC schemas with every commons schema, as written in the files.
+
+    Shared documents (device, profile setting, …) live in commons; their
+    unique names make one namespace possible.
+    """
+    return {
+        name: schema
+        for path in [*COMMON_YAML_FILES, SPECS["hplc"]]
+        for name, schema in load_yaml(path)["components"]["schemas"].items()
+    }
 
 
 def _load_official_lc_schema() -> tuple[dict, Path, Path]:
@@ -24,40 +38,6 @@ def _load_official_lc_schema() -> tuple[dict, Path, Path]:
             f"No released LC embedded schema found in ASM checkout {repository}"
         )
     return json.loads(schema_path.read_text(encoding="utf-8")), repository, schema_path
-
-
-def _schema_paths(
-    node: object,
-    path: tuple[str, ...] = (),
-    schemas: dict | None = None,
-    seen_refs: frozenset[str] = frozenset(),
-) -> set[tuple[str, ...]]:
-    """Collect property paths, following local component refs in context."""
-    found: set[tuple[str, ...]] = set()
-    if isinstance(node, dict):
-        ref = node.get("$ref")
-        if (
-            schemas is not None
-            and isinstance(ref, str)
-            and ref.startswith("#/components/schemas/")
-            and ref not in seen_refs
-        ):
-            target = schemas.get(ref.rsplit("/", 1)[-1])
-            if target is not None:
-                found.update(
-                    _schema_paths(target, path, schemas, seen_refs | {ref})
-                )
-        for name, child in node.get("properties", {}).items():
-            child_path = (*path, name)
-            found.add(child_path)
-            found.update(_schema_paths(child, child_path, schemas, seen_refs))
-        for key in ("items", "allOf", "anyOf", "oneOf", "contains"):
-            if key in node:
-                found.update(_schema_paths(node[key], path, schemas, seen_refs))
-    elif isinstance(node, list):
-        for child in node:
-            found.update(_schema_paths(child, path, schemas, seen_refs))
-    return found
 
 
 def _reachable_local_schemas(root: str, schemas: dict) -> set[str]:
@@ -231,17 +211,18 @@ def test_hplc_core_components_are_root_reachable():
 def test_hplc_named_components_keep_generator_safe_composition():
     schemas = load_yaml(SPECS["hplc"])["components"]["schemas"]
 
-    # The log's HPLC-specific volume unit belongs on the named record, not as
-    # a sibling overlay on its CoreLog reference.
+    # The LC log entry adds "elapsed volume" to the core one (GC, DSC): a named
+    # LC record, not a sibling overlay on the CoreLog reference.
     log = schemas["liquidChromatographyDocument"]["properties"]["log"]
-    assert log == {"$ref": "./core.yaml#/components/schemas/CoreLog"}
-    core = load_yaml(SPECS["hplc"].parent / "core.yaml")["components"]["schemas"]
-    elapsed_volume = core["CoreLogEntry"]["properties"]["elapsed volume"]
+    assert log == {"$ref": "#/components/schemas/LiquidChromatographyLog"}
+    elapsed_volume = schemas["LiquidChromatographyLogEntry"]["properties"]["elapsed volume"]
     assert elapsed_volume == {"$ref": "./common.yaml#/components/schemas/MillilitersQuantityValue"}
+    core = load_yaml(SPECS["hplc"].parent / "core.yaml")["components"]["schemas"]
+    assert "elapsed volume" not in core["CoreLogEntry"]["properties"]
 
     # Peak start/end may be a time or a volume: a plain quantity, not a
     # oneOf of unit branches (generators emit anonymous wrapper classes).
-    peak = schemas["PeakDocument"]
+    peak = _spec_and_commons_schemas()["Peak"]
     for name in ("peak start", "peak end"):
         assert peak["properties"][name] == {"$ref": "./common.yaml#/components/schemas/QuantityValue"}
     # Peak metrics are plain optional properties, not 30 anyOf branches.
@@ -264,6 +245,8 @@ def test_hplc_properties_never_combine_ref_with_siblings():
 def test_hplc_uses_shared_unit_quantity_schemas_when_available():
     spec = load_yaml(SPECS["hplc"])
     schemas = spec["components"]["schemas"]
+    # Chromatography documents shared with GC carry part of the HPLC units.
+    shared = load_yaml(RESOURCES / "chromatography.yaml")["components"]["schemas"]
     common_names = {
         "SecondsQuantityValue",
         "MicrolitersQuantityValue",
@@ -288,6 +271,7 @@ def test_hplc_uses_shared_unit_quantity_schemas_when_available():
                 visit(child)
 
     visit(schemas)
+    visit(shared)
     assert set(refs) == common_names
     assert all(count > 0 for count in refs.values())
     assert "QudtS" not in schemas
@@ -354,12 +338,9 @@ def test_hplc_deprecations_are_scoped_to_officially_deprecated_properties():
 
 def test_hplc_projection_includes_official_lc_root_property_paths():
     official, _, _ = _load_official_lc_schema()
-    spec = load_yaml(SPECS["hplc"])
-    schemas = spec["components"]["schemas"]
+    schemas = _spec_and_commons_schemas()
 
-    generated_paths = _schema_paths(
-        schemas["liquidChromatographySimpleModel"], schemas=schemas
-    )
+    generated_paths = spec_property_paths(SPECS["hplc"])
 
     # Flattened hierarchy and measurement fields remain directly reachable.
     expected_device = {

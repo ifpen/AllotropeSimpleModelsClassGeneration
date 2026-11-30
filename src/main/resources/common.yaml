@@ -255,3 +255,12 @@ components:
             unit:
               type: string
               enum: [ "J/(g °C)" ]
+
+    ElectronVoltsQuantityValue:
+      allOf:
+        - $ref: '#/components/schemas/QuantityValue'
+        - type: object
+          properties:
+            unit:
+              type: string
+              enum: [ "eV" ]

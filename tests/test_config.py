@@ -159,8 +159,8 @@ class TestSpecs:
 
         commons = schemas_referenced_from_commons(SPECS["hplc"])
         assert {
-            "AsmDatacube",
-            "DateTimeValue", "QuantityValue",
+            "AsmDatacube", "DataSystemDocument", "DeviceControlAggregateDocument",
+            "MeasurementProcessedDataAggregateDocument", "SecondsQuantityValue",
         } <= commons
         assert "StringValue" not in commons
 

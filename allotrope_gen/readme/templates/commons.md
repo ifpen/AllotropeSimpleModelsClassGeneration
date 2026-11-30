@@ -6,9 +6,10 @@ training organization in the fields of energy, transport and the environment.
 Shared ${language} models of the
 [Allotrope Simple Model (ASM)](https://www.allotrope.org/asm) release
 **${release}**, used by the IFPEN ASM technique packages: quantity values and
-their unit-specific variants, date-time and integer values, data cubes, and
-the core documents common to every technique (data system, device control,
-processed data, sample, statistics, …).
+their unit-specific variants, date-time and integer values, data cubes, the
+core documents common to every technique (data system, device, processed data,
+diagnostic traces, statistics, …), and the documents shared by the gas and
+liquid chromatography packages (device control, peak list, peak, …).
 
 You normally do not install this package directly: install the package of
 your technique (see [Packages](#packages)), which depends on it.

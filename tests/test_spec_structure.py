@@ -142,14 +142,16 @@ def test_no_untyped_properties(path: Path):
     assert untyped == []
 
 
-@pytest.mark.parametrize("path", [*SPECS.values()], ids=lambda p: p.name)
-def test_diagnostic_traces_keep_named_data_cubes(path: Path):
+def test_diagnostic_traces_keep_named_data_cubes():
     """Official ``patternProperties: "data cube$"``: named cubes are additional properties."""
-    schemas = yaml.safe_load(path.read_text(encoding="utf-8"))["components"]["schemas"]
-    traces = [name for name in schemas if name.lower().endswith("diagnostictracedocument")]
-    assert traces, f"no diagnostic trace document in {path.name}"
-    for name in traces:
-        trace = schemas[name]
+    traces = [
+        schema
+        for schemas in _schemas().values()
+        for name, schema in schemas.items()
+        if name.lower().endswith("diagnostictracedocument")
+    ]
+    assert traces, "no diagnostic trace document"
+    for trace in traces:
         assert trace["properties"]["description"]["type"] == "string"
         assert trace["properties"]["data cube"]["$ref"].endswith("/AsmDatacube")
         assert trace["additionalProperties"]["$ref"].endswith("/AsmDatacube")
