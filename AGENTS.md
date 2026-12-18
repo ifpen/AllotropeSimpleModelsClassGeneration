@@ -73,7 +73,7 @@ AllotropeSimpleModelsClassGeneration/
 │           ├── datacube.yaml      # Datacube-related shared schemas
 │           ├── core.yaml          # Shared ASM core and hierarchy models
 │           ├── chromatography.yaml # Documents shared by the official GC and LC schemas
-│           └── gc.yaml            # Gas Chromatography REC/2026/09 instrument spec
+│           └── gc.yaml            # Gas Chromatography REC/2026/12 instrument spec
 ├── tests/                         # Unit/integration test suite
 │   ├── conftest.py                # Shared pytest fixtures
 │   ├── test_cli.py                # CLI logic tests
@@ -313,7 +313,7 @@ gc.yaml ─────────────┴─ bundle_spec()  → target/
      `HostConfiguration` calls it; optional enum writes are guarded and `AdditionalProperties`
      kept (generator 7.23.0 bugs); doubles are written in their shortest round-trip form on
      every framework (.NET Framework wrote 17 digits); converters of `oneOf` primitive/object
-     unions (`DateTimeValue`, `DateTimeStampValue`, `IntegerValue`, selected by
+     unions (`DateTimeValue`, `DateTimeStampValue`, `IntegerValue`, `CustomManifest`, selected by
      `schema.primitive_unions()`) are replaced because the generated ones wrote `{}`;
      `null` given to an optional member (constructor or setter) omits it, as in the other
      three languages, instead of throwing on write. Consumers then pass plain values and never
@@ -330,7 +330,7 @@ in a consumer without Angular, strict `satisfies` type-check under `bundler` and
 resolution, and an enum constant loaded through `import` and `require`).
 `SYNTHETIC_VARIANTS` add modified copies of the first example for constructs the official
 examples never use (NaN quantity, named diagnostic data cubes, both forms of the
-primitive/object unions).
+primitive/object unions, REC/2026/12 calibration and custom manifests).
 Members of official examples that the official schema does not declare at that location are
 not modeled; list them with a reason in `KNOWN_EXAMPLE_DEVIATIONS` instead.
 
@@ -641,6 +641,15 @@ specifications are modeled. They complement (but do not override) the orchestrat
   published its own class for the same data, and GC reused its peak-list processed data
   where the core one belongs. Diffing the specs' YAML misses this; compare the official
   definitions (`tests/test_spec_coverage.py`).
+
+- 2026-12-18 - A new ASM release makes every published package unreadable for its files even
+  when nothing else changes: the root `$asm.manifest` is an enum, and Java, C#, Python and
+  TypeScript reject a value outside it (REC/2026/12). Append the new manifest as the default and
+  keep the previous ones in order: reordering renumbers C# enum values that consumers compiled
+  in. Members a release adds are
+  dropped silently by Java (`ApiClient` mapper), C# and Python until modeled, and official
+  examples rarely use them: compare the official schemas member by member
+  (`tests/test_spec_coverage.py`) and add a synthetic variant for each new member.
 
 ## License
 

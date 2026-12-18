@@ -1,10 +1,10 @@
 openapi: 3.1.0
 info:
   title: ASM Gas-Chromatography Schemas
-  version: 2026.09.0
+  version: 2026.12.0
   description: 'These schemas (and the generated classes) allow to read and write Allotrope Simple
 
-    Models (ASM) for Gas Chromatography (GC), based on the REC/2026/09 tabular model.
+    Models (ASM) for Gas Chromatography (GC), based on the REC/2026/12 tabular model.
 
     They rely on the Allotrope Foundation ontologies and data models.
 
@@ -22,7 +22,12 @@ components:
           type: string
           enum:
           - http://purl.allotrope.org/manifests/gas-chromatography/REC/2026/09/gas-chromatography.tabular.manifest
-          default: http://purl.allotrope.org/manifests/gas-chromatography/REC/2026/09/gas-chromatography.tabular.manifest
+          - http://purl.allotrope.org/manifests/gas-chromatography/REC/2026/12/gas-chromatography.tabular.manifest
+          default: http://purl.allotrope.org/manifests/gas-chromatography/REC/2026/12/gas-chromatography.tabular.manifest
+        $asm.custom-manifests:
+          type: array
+          items:
+            $ref: ./core.yaml#/components/schemas/CustomManifest
         gas chromatography aggregate document:
           $ref: '#/components/schemas/gasChromatographyAggregateDocument'
     gasChromatographyAggregateDocument:
@@ -32,6 +37,8 @@ components:
           $ref: ./core.yaml#/components/schemas/AnalysisSequenceDocument
         calculated data aggregate document:
           $ref: ./core.yaml#/components/schemas/CalculatedDataAggregateDocument
+        calibration aggregate document:
+          $ref: ./core.yaml#/components/schemas/CalibrationAggregateDocument
         custom information aggregate document:
           $ref: ./core.yaml#/components/schemas/CustomInformationAggregateDocument
         data system document:

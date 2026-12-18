@@ -67,7 +67,7 @@ ROOT_MODELS: dict[str, str] = {
     spec: root_schema(load_yaml(path)["components"]["schemas"])[0] for spec, path in SPECS.items()
 }
 
-#: Content of the official examples that the official REC/2026/09 JSON
+#: Content of the official examples that the official REC/2026/12 JSON
 #: Schema does not declare at that location.  The schemas are open, so the
 #: examples still validate, but the models follow the schema and do not
 #: model these members.  Each entry is ``(parent member, member, reason)``:
@@ -316,6 +316,75 @@ def _with_union_values(document: object, typed: bool, extended: bool) -> bool:
     return True
 
 
+def _with_calibration(document: object) -> bool:
+    """Add the members REC/2026/12 introduced to every technique.
+
+    ``$asm.custom-manifests`` (root) is a list whose items are either a
+    manifest IRI or an inline manifest object, the ``CustomManifest``
+    primitive/object union; both forms are added.  ``calibration aggregate
+    document`` (technique aggregate document) holds calibration documents with
+    a full regression: parameters, regression points, data sources and a data
+    cube.  No official 2026/12 example uses either member, and clients that do
+    not model a member drop it silently, so only this variant notices.
+    """
+    if not isinstance(document, dict):
+        return False
+    technique = next((v for k, v in document.items() if k.endswith(" aggregate document")), None)
+    if not isinstance(technique, dict):
+        return False
+    document["$asm.custom-manifests"] = [
+        "http://example.org/manifests/lab-extensions.manifest",
+        {
+            "@id": "http://example.org/manifests/lab-inline.manifest",
+            "@type": "http://purl.allotrope.org/ontologies/manifest#Manifest",
+            "json-schemas": ["http://example.org/json-schemas/lab-extensions.schema"],
+            "vocabulary": ["http://example.org/voc/lab-terms"],
+        },
+    ]
+    technique["calibration aggregate document"] = {
+        "calibration document": [{
+            "calibration identifier": "CAL-2026-12-01",
+            "description": "external standard calibration",
+            "device identifier": "detector 1",
+            "regression aggregate document": {
+                "regression document": [{
+                    "regression identifier": "REG-1",
+                    "regression type": "linear",
+                    "regression equation": "y = a * x + b",
+                    "written name": "analyte calibration",
+                    "description": "five-level calibration",
+                    "parameter aggregate document": {
+                        "parameter document": [
+                            {"parameter identifier": "a", "parameter datum": {"value": 1523.4, "unit": "(unitless)"}},
+                            {"parameter identifier": "b", "parameter datum": {"value": -2.5, "unit": "(unitless)"},
+                             "written name": "intercept"},
+                        ],
+                    },
+                    "regression point aggregate document": {
+                        "regression point document": [
+                            {"regression feature": "concentration", "standard name": "level 1"},
+                        ],
+                    },
+                    "data source aggregate document": {
+                        "data source document": [
+                            {"data source identifier": "STD-1", "data source feature": "peak area"},
+                        ],
+                    },
+                    "data cube": {
+                        "label": "calibration curve",
+                        "cube-structure": {
+                            "dimensions": [{"@componentDatatype": "double", "concept": "concentration", "unit": "mg/L"}],
+                            "measures": [{"@componentDatatype": "double", "concept": "peak area", "unit": "pA.s"}],
+                        },
+                        "data": {"dimensions": [[1.0, 5.0]], "measures": [[1520.9, 7614.5]]},
+                    },
+                }],
+            },
+        }],
+    }
+    return True
+
+
 #: Synthetic variants of a spec's first example: ``(file suffix, mutation)``.
 #: Each mutation must return ``True`` when it changed the document.
 SYNTHETIC_VARIANTS: dict[str, tuple[tuple[str, object], ...]] = {
@@ -323,6 +392,7 @@ SYNTHETIC_VARIANTS: dict[str, tuple[tuple[str, object], ...]] = {
         ("diagnostic-trace", _with_diagnostic_trace),
         ("union-primitive", partial(_with_union_values, typed=False, extended=spec != "gc")),
         ("union-typed", partial(_with_union_values, typed=True, extended=spec != "gc")),
+        ("calibration", _with_calibration),
     )
     for spec in ("gc", "dsc", "hplc")
 }

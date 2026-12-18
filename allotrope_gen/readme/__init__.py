@@ -239,7 +239,8 @@ def render(lang: str, module: str, prerelease: str | None = None) -> PackageRead
 
     schemas = load_yaml(SPECS[spec])["components"]["schemas"]
     root, root_definition = root_schema(schemas)
-    manifest = root_definition["properties"][ASM_MANIFEST]["enum"][0]
+    # The default is the current release; older manifests stay in the enum.
+    manifest = root_definition["properties"][ASM_MANIFEST]["default"]
     documents = list(technique_documents(schemas))
     name = technique(spec)
     title = f"Allotrope Simple Model {name} ({language.name})"

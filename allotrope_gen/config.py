@@ -44,8 +44,8 @@ COMMON_YAML_FILES: list[Path] = [
 #: Java and npm commons packages take their version from it, and instrument
 #: packages in those languages declare a dependency on exactly this version.
 #: It follows the ``YYYY.MM.x`` convention of the newest ASM release the
-#: commons schemas are aligned with (``core.yaml``: REC/2026/09).
-COMMONS_VERSION: str = "2026.09.0"
+#: commons schemas are aligned with (``core.yaml``: REC/2026/12).
+COMMONS_VERSION: str = "2026.12.0"
 
 #: Instrument specs to generate.
 #: Key   = short identifier used on the CLI and in output paths (e.g. ``"gc"``).

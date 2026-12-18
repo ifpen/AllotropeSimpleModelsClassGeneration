@@ -67,7 +67,8 @@ JSON string `"NaN"`; every client reads it into, and writes it back from, a
 floating-point NaN (`QuantityValue.value`, TypeScript type `number | 'NaN'`).
 Values that ASM writes either as a bare primitive or as a typed object
 (`DateTimeValue`, `DateTimeStampValue`, `IntegerValue`, e.g. `"data processing
-time"`) are read and written in both forms.
+time"`), and `$asm.custom-manifests` items (`CustomManifest`: a manifest IRI or an
+inline manifest object), are read and written in both forms.
 In C#, resolve `JsonSerializerOptionsProvider` from the services configured by an
 instrument package's `HostConfiguration`; it registers the commons converters too.
 Without the generic host, call `CommonsJsonConverters.AddTo(options)` on your own
@@ -87,7 +88,7 @@ in the other languages. Maven Central shows the POM description only.
 
 The generator currently includes Gas Chromatography (`gc`), Differential
 Scanning Calorimetry (`dsc`), and Liquid Chromatography (`hplc`). The HPLC
-specification targets the ASM Liquid Chromatography `REC/2026/09` tabular
+specification targets the ASM Liquid Chromatography `REC/2026/12` tabular
 manifest and projects the full schema reachable from the LC root, including
 the common technique hierarchy, LC-specific detector and pump identifiers,
 chromatogram datacubes, sample and injection metadata, processed data and peak
@@ -314,7 +315,8 @@ project, which must not receive Angular or RxJS, loads an enum constant through 
 `satisfies <RootModel>` under `tsc --strict` with `bundler` and `nodenext` resolution. A variant of each
 technique's first example with one quantity set to `"NaN"` is checked as well,
 together with synthetic variants for constructs the official examples never use
-(named diagnostic data cubes, both forms of the primitive/object unions).
+(named diagnostic data cubes, both forms of the primitive/object unions, the
+`calibration aggregate document` and `$asm.custom-manifests` added by REC/2026/12).
 A few members of the official examples that the official schema does not
 declare at that location (for example the misspelled `InChiKey molecular
 structure`) are listed, with their reason, in `KNOWN_EXAMPLE_DEVIATIONS` and

@@ -1,10 +1,10 @@
 openapi: 3.1.0
 info:
   title: ASM Differential Scanning Calorimetry Schemas
-  version: 2026.09.0
+  version: 2026.12.0
   description: >-
     Simplified Allotrope Simple Model (ASM) Differential Scanning Calorimetry (DSC)
-    schemas based on the REC/2026/09 model. These schemas focus on the root-reachable
+    schemas based on the REC/2026/12 model. These schemas focus on the root-reachable
     data model used to read and write DSC results.
 components:
   schemas:
@@ -18,7 +18,12 @@ components:
           type: string
           enum:
             - http://purl.allotrope.org/manifests/dsc/REC/2026/09/differential-scanning-calorimetry.manifest
-          default: http://purl.allotrope.org/manifests/dsc/REC/2026/09/differential-scanning-calorimetry.manifest
+            - http://purl.allotrope.org/manifests/dsc/REC/2026/12/differential-scanning-calorimetry.manifest
+          default: http://purl.allotrope.org/manifests/dsc/REC/2026/12/differential-scanning-calorimetry.manifest
+        $asm.custom-manifests:
+          type: array
+          items:
+            $ref: ./core.yaml#/components/schemas/CustomManifest
         differential scanning calorimetry aggregate document:
           $ref: '#/components/schemas/differentialScanningCalorimetryAggregateDocument'
 
@@ -29,6 +34,8 @@ components:
           $ref: ./core.yaml#/components/schemas/AnalysisSequenceDocument
         calculated data aggregate document:
           $ref: ./core.yaml#/components/schemas/CalculatedDataAggregateDocument
+        calibration aggregate document:
+          $ref: ./core.yaml#/components/schemas/CalibrationAggregateDocument
         custom information aggregate document:
           $ref: ./core.yaml#/components/schemas/CustomInformationAggregateDocument
         data system document:

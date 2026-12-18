@@ -131,6 +131,20 @@ class TestSyntheticVariants:
         assert "analysis sequence document" in technique
         assert "image aggregate document" not in measurement
 
+    @pytest.mark.parametrize("spec", ["gc", "dsc", "hplc"])
+    def test_calibration_variant_adds_rec_2026_12_members(self, tmp_path: Path, spec: str):
+        document = _prepared(tmp_path, spec)["lc.calibration.json"]
+        primitive, inline = document["$asm.custom-manifests"]
+        assert isinstance(primitive, str) and isinstance(inline, dict)  # both union forms
+        calibration = document["liquid chromatography aggregate document"]["calibration aggregate document"][
+            "calibration document"][0]
+        regression = calibration["regression aggregate document"]["regression document"][0]
+        assert calibration["device identifier"]
+        assert {
+            "parameter aggregate document", "regression point aggregate document",
+            "data source aggregate document", "data cube",
+        } <= regression.keys()
+
     def test_variant_must_apply(self, tmp_path: Path):
         example = tmp_path / "lc.json"
         example.write_text("{}", encoding="utf-8")

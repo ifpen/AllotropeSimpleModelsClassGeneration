@@ -1,4 +1,4 @@
-"""Regression checks for the DSC REC/2026/09 model shape."""
+"""Regression checks for the DSC REC/2026/12 model shape."""
 
 from __future__ import annotations
 
@@ -55,8 +55,14 @@ def _composition_keys(node: object) -> set[str]:
     return set()
 
 
-def test_dsc_root_and_manifest_target_rec_2026_09() -> None:
-    """Keep DSC package root and manifest aligned with the current ASM release."""
+def test_dsc_root_and_manifest_target_current_rec_release() -> None:
+    """Keep DSC package root and manifest aligned with the current ASM release.
+
+    The current release is the default manifest, appended after the previous
+    one: documents of that release stay readable (REC/2026/12 only added
+    members), and existing enum constants keep their position, so C# enum
+    values compiled into consumers keep their meaning.
+    """
     schemas = load_yaml(DSC_SCHEMA)["components"]["schemas"]
     root = schemas["differentialScanningCalorimetrySimpleModel"]
     manifest = root["properties"]["$asm.manifest"]
@@ -65,9 +71,12 @@ def test_dsc_root_and_manifest_target_rec_2026_09() -> None:
         "$asm.manifest",
         "differential scanning calorimetry aggregate document",
     ]
-    assert manifest["default"].endswith(
-        "/REC/2026/09/differential-scanning-calorimetry.manifest"
-    )
+    base = "http://purl.allotrope.org/manifests/dsc/REC"
+    assert manifest["enum"] == [
+        f"{base}/2026/09/differential-scanning-calorimetry.manifest",
+        f"{base}/2026/12/differential-scanning-calorimetry.manifest",
+    ]
+    assert manifest["default"] == manifest["enum"][-1]
 
 def test_dsc_model_covers_current_nested_measurement_hierarchy() -> None:
     """Assert the DSC document, measurement, device-control, and sample path."""
@@ -79,7 +88,7 @@ def test_dsc_model_covers_current_nested_measurement_hierarchy() -> None:
     assert "device system document" in aggregate["properties"]
 
     technique = schemas["differentialScanningCalorimetryDocument"]
-    # The official REC/2026/09 schema never requires ``@index`` and the
+    # The official REC/2026/12 schema never requires ``@index`` and the
     # official example omits it.
     assert technique["required"] == ["measurement aggregate document"]
     assert not [
