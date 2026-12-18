@@ -427,16 +427,16 @@ Required GitHub secrets:
 | `MAVEN_PASSWORD` | publish-java |
 | `GPG_PRIVATE_KEY` | publish-java (artifact signing) |
 | `GPG_PASSPHRASE` | publish-java |
-| `NPM_TOKEN` | publish-npm-commons, publish-npm-specs (fallback until npm trusted publishing is configured per package) |
 
 PyPI uses **trusted publishing** (no secret): pypi.org has one publisher per project
 (`ifpen-allotrope-models`, `-gc`, `-dsc`, `-hplc`), each naming owner `ifpen`, repository
 `AllotropeSimpleModelsClassGeneration`, workflow `generate.yml` and the GitHub environment of
 its module (`pypi-commons`, `pypi-gc`, `pypi-dsc`, `pypi-hplc`; pypi.org accepts a pending
 publisher configuration for one project only). A *pending* publisher creates the project on
-first upload. npm jobs request an OIDC token
-and use npm ≥ 11.5.1, so npm trusted publishing applies once configured on each package's
-settings page (packages must exist first); until then npm uses `NPM_TOKEN`. npm packages are
+first upload. npm also uses **trusted publishing** only (no secret): the jobs request an OIDC
+token and use npm ≥ 11.5.1, and each package names repository and workflow on its npmjs.com
+settings page. A trusted publisher needs an existing package, so a maintainer creates a new
+package once by hand (`0.0.0-stage` placeholder, `PUBLISHING.md`). npm packages are
 **staged** (`npm stage publish`, no 2FA in CI) and become public only once a maintainer
 approves them on npmjs.com; spec jobs install commons from the run's artifact (tarball)
 because a staged commons is not installable from the registry.

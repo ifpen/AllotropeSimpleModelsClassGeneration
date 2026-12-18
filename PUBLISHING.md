@@ -28,7 +28,7 @@ How each registry authenticates the workflow:
 | Registry | Authentication | Repository secrets |
 |---|---|---|
 | Maven Central | Central Portal **user token** + GPG signature | `MAVEN_USERNAME`, `MAVEN_PASSWORD`, `GPG_PRIVATE_KEY`, `GPG_PASSPHRASE` |
-| npm | **Staged publishing** (`npm stage publish`), approved by a maintainer; OIDC trusted publishing once configured, `NPM_TOKEN` as fallback | `NPM_TOKEN` (until trusted publishing is enabled on every package) |
+| npm | **Trusted publishing** (GitHub OIDC) and **staged publishing** (`npm stage publish`), approved by a maintainer | none |
 | NuGet | **Trusted publishing** (GitHub OIDC → `NuGet/login`) | none |
 | PyPI | **Trusted publishing** (GitHub OIDC → `pypa/gh-action-pypi-publish`) | none |
 
@@ -149,18 +149,18 @@ prepare (plan) ──► generate ──► publish-java        (matrix: commons
 
 1. The organization/scope `@ifpen` must exist and the publishing account must be allowed to
    publish to it.
-2. **First publish of a new package** (npm configures trusted publishers per *existing*
-   package): store a granular access token as `NPM_TOKEN`, with *Read and write* on the
-   `@ifpen` **scope** (a token limited to one package cannot create new ones — npm answers
-   `404` on `PUT`). Staging needs no 2FA bypass.
-3. **Trusted publishing** (afterwards, per package): on npmjs.com, package → *Settings* →
+2. **First publish of a new package**: npm configures trusted publishers per *existing*
+   package, and the workflow has no token, so a maintainer creates the package once from
+   their own machine (`npm login`, 2FA): publish a placeholder version `0.0.0-stage`
+   (`npm publish --access public`), as was done for the four current packages. Do not add an
+   npm token to the repository for this.
+3. **Trusted publishing** (then, per package): on npmjs.com, package → *Settings* →
    *Trusted publisher* → GitHub Actions, organization `ifpen`, repository
    `AllotropeSimpleModelsClassGeneration`, workflow `generate.yml`, no environment. Allow
    *stage publish*. npm checks the package's `repository.url`
    (`https://github.com/ifpen/AllotropeSimpleModelsClassGeneration`). The jobs install npm
-   11.21.1 (trusted publishing needs ≥ 11.5.1) and request `id-token: write`; npm uses OIDC
-   when a trusted publisher exists and falls back to `NPM_TOKEN` otherwise. Once all packages
-   have one, delete the token.
+   11.21.1 (trusted publishing needs ≥ 11.5.1) and request `id-token: write`; a package
+   without a trusted publisher fails with `E401`/`E404`.
 4. **Approval**: every run only *stages* versions. A maintainer approves them on npmjs.com, or
    with `npm stage list` / `npm stage approve <id>` (2FA required). Approve **commons first**,
    then the specs; until approval, the versions are not installable. A staged version can be
@@ -244,14 +244,14 @@ curl -sI https://repo1.maven.org/maven2/fr/ifpen/allotropeconverters/allotrope-m
 
 Besides AGENTS.md (*Adding a New Instrument Spec*), register its packages before the first run:
 PyPI pending publisher `ifpen-allotrope-models-<spec>` with environment `pypi-<spec>`; npm
-first publish through `NPM_TOKEN` (scope-wide), then a trusted publisher on the new package.
+placeholder `0.0.0-stage` published by a maintainer, then a trusted publisher on the new
+package (§5.2).
 Maven (namespace) and NuGet (glob `*`) need no change.
 
 ### 6.6 Rotate credentials
 
-Maven user token and GPG key: replace the repository secrets. npm: replace `NPM_TOKEN` (or
-remove it once every package has a trusted publisher). NuGet and PyPI use no long-lived
-secret.
+Maven user token and GPG key: replace the repository secrets. npm, NuGet and PyPI use no
+long-lived secret.
 
 ## 7. Re-runs, failures and troubleshooting
 

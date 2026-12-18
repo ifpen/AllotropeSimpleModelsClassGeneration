@@ -188,8 +188,9 @@ jobs:
     needs: [prepare, generate]
     if: ${{ needs.prepare.outputs.publish == 'true' && contains(needs.prepare.outputs.langs, '"typescript"') }}
     runs-on: ubuntu-24.04
-    # npm trusted publishing (OIDC) is used when configured for the package;
-    # npm falls back to NPM_TOKEN otherwise (e.g. a package's first publish).
+    # npm trusted publishing only (OIDC, no token): every package needs a trusted
+    # publisher on npmjs.com, so a new package is created once by a maintainer
+    # (PUBLISHING.md, npm).
     permissions:
       contents: read
       id-token: write
@@ -217,15 +218,15 @@ jobs:
           npm install
           npm stage publish . --access public --tag "$tag"
         env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
           PRERELEASE: ${{ needs.prepare.outputs.prerelease }}
 
   publish-npm-specs:
     needs: [prepare, generate, publish-npm-commons]
     if: ${{ needs.prepare.outputs.publish == 'true' && contains(needs.prepare.outputs.langs, '"typescript"') }}
     runs-on: ubuntu-24.04
-    # npm trusted publishing (OIDC) is used when configured for the package;
-    # npm falls back to NPM_TOKEN otherwise (e.g. a package's first publish).
+    # npm trusted publishing only (OIDC, no token): every package needs a trusted
+    # publisher on npmjs.com, so a new package is created once by a maintainer
+    # (PUBLISHING.md, npm).
     permissions:
       contents: read
       id-token: write
@@ -262,7 +263,6 @@ jobs:
           npm run build
           npm stage publish . --access public --tag "$tag"
         env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
           PRERELEASE: ${{ needs.prepare.outputs.prerelease }}
 
   publish-nuget:
