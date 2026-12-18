@@ -7,9 +7,9 @@ from pathlib import Path
 
 import pytest
 
-from allotrope_gen.asm import latest_lc_schema, require_asm_repository
+from allotrope_gen.asm import require_asm_repository
 from allotrope_gen.config import COMMON_YAML_FILES, SPECS
-from allotrope_gen.coverage import spec_property_paths
+from allotrope_gen.coverage import official_schema_path, spec_manifest, spec_property_paths
 from allotrope_gen.schema import load_yaml
 
 
@@ -30,14 +30,31 @@ def _spec_and_commons_schemas() -> dict[str, dict]:
 
 
 def _load_official_lc_schema() -> tuple[dict, Path, Path]:
-    """Load the authoritative LC schema from a local full ASM checkout."""
+    """Load the official LC schema of the release the HPLC spec targets.
+
+    The release is the one named by the spec's ``$asm.manifest``, not the
+    newest one in the checkout: refreshing the checkout to a new ASM release
+    must not change what these tests compare the spec with.
+    """
     repository = require_asm_repository()
-    schema_path = latest_lc_schema(repository)
-    if schema_path is None:
+    schema_path = official_schema_path(spec_manifest(SPECS["hplc"]), repository)
+    if not schema_path.is_file():
         raise FileNotFoundError(
-            f"No released LC embedded schema found in ASM checkout {repository}"
+            f"LC embedded schema {schema_path} not found; refresh the ASM checkout {repository}"
         )
     return json.loads(schema_path.read_text(encoding="utf-8")), repository, schema_path
+
+
+def _official_def(official: dict, suffix: str) -> dict:
+    """Return the ``$defs`` entry of *official* whose ``$id`` ends with *suffix*.
+
+    Embedded schemas key their inlined schemas by versioned ``$id``
+    (``.../core/REC/2026/09/hierarchy.schema``); matching the suffix keeps
+    tests free of a release number.
+    """
+    matches = [value for key, value in official["$defs"].items() if key.endswith(suffix)]
+    assert len(matches) == 1, f"Expected one {suffix} in the official schema, found {len(matches)}"
+    return matches[0]
 
 
 def _reachable_local_schemas(root: str, schemas: dict) -> set[str]:
@@ -88,10 +105,7 @@ def _validate_official(document: dict, official: dict) -> None:
 def _small_full_lc_document() -> dict:
     """A small valid LC instance exercising the complete root hierarchy."""
     return {
-        "$asm.manifest": (
-            "http://purl.allotrope.org/manifests/liquid-chromatography/REC/2026/09/"
-            "liquid-chromatography.manifest"
-        ),
+        "$asm.manifest": spec_manifest(SPECS["hplc"]),
         "liquid chromatography aggregate document": {
             "device system document": {
                 "asset management identifier": "system-1",
@@ -362,11 +376,9 @@ def test_hplc_projection_includes_official_lc_root_property_paths():
     generated_device = schemas[device_ref.rsplit("/", 1)[-1]]["properties"]
     assert expected_device <= generated_device.keys()
 
-    official_device = official["$defs"][
-        "http://purl.allotrope.org/json-schemas/adm/core/REC/2026/09/hierarchy.schema"
-    ]["$defs"]["techniqueAggregateDocument"]["properties"]["device system document"][
-        "properties"
-    ]
+    official_device = _official_def(official, "/hierarchy.schema")[
+        "$defs"
+    ]["techniqueAggregateDocument"]["properties"]["device system document"]["properties"]
     assert {
         "asset management identifier",
         "brand name",
