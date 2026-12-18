@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: ASM Core Schemas
-  version: 2026.09.0
+  version: 2026.12.0
   description: Shared root-reachable core model components used by instrument specifications.
 components:
   schemas:
@@ -737,3 +737,132 @@ components:
       - profile setting feature
       - initial setting
       - final setting
+    CustomManifest:
+      description: >-
+        Custom manifest of an ASM document (`$asm.custom-manifests` item), represented either as
+        the IRI of a manifest or as an inline manifest object.
+      oneOf:
+        - type: string
+          format: iri
+        - type: object
+          properties:
+            '@id':
+              type: string
+              format: uri
+            '@type':
+              type: string
+              format: uri
+            json-schemas:
+              type: array
+              items:
+                type: string
+                format: uri
+            shapes:
+              type: array
+              items:
+                type: string
+                format: uri
+            vocabulary:
+              type: array
+              items:
+                type: string
+                format: uri
+    CalibrationAggregateDocument:
+      type: object
+      properties:
+        calibration document:
+          type: array
+          items:
+            $ref: '#/components/schemas/CalibrationDocument'
+    CalibrationDocument:
+      type: object
+      properties:
+        calibration identifier:
+          description: A calibration curve identifier is an identifier that identifies a particular calibration curve. [Allotrope]
+          type: string
+        description:
+          description: A description is a proposition about an existing entity. [Allotrope]
+          type: string
+        device identifier:
+          description: A device identifier is an identifier that identifies some device. [Allotrope]
+          type: string
+        regression aggregate document:
+          $ref: '#/components/schemas/RegressionAggregateDocument'
+      required:
+      - device identifier
+      - regression aggregate document
+    RegressionAggregateDocument:
+      type: object
+      properties:
+        regression document:
+          description: A regression document is a document that encompasses the information associated with some regression. [Allotrope]
+          type: array
+          items:
+            $ref: '#/components/schemas/RegressionDocument'
+    RegressionDocument:
+      type: object
+      properties:
+        data cube:
+          $ref: ./datacube.yaml#/components/schemas/AsmDatacube
+        data source aggregate document:
+          $ref: '#/components/schemas/DataSourceAggregateDocument'
+        description:
+          description: A description is a proposition about an existing entity. [Allotrope]
+          type: string
+        parameter aggregate document:
+          $ref: '#/components/schemas/ParameterAggregateDocument'
+        regression equation:
+          description: A regression equation is a description that describes the formula for some regression. [Allotrope]
+          type: string
+        regression identifier:
+          description: A regression identifier is an identifier that identifies some regression. [Allotrope]
+          type: string
+        regression point aggregate document:
+          $ref: '#/components/schemas/RegressionPointAggregateDocument'
+        regression type:
+          description: A regression type is a classification datum that classifies some regression. [Allotrope]
+          type: string
+        written name:
+          description: A textual entity that denotes a particular in reality. [IAO]
+          type: string
+    ParameterAggregateDocument:
+      type: object
+      properties:
+        parameter document:
+          description: A parameter document is a document that encompasses the information associated with some parameter. [Allotrope]
+          type: array
+          items:
+            $ref: '#/components/schemas/ParameterDocument'
+    ParameterDocument:
+      type: object
+      properties:
+        parameter datum:
+          $ref: ./common.yaml#/components/schemas/QuantityValue
+        parameter identifier:
+          description: A parameter identifier is an identifier that identifies some parameter. [Allotrope]
+          type: string
+        written name:
+          description: A textual entity that denotes a particular in reality. [IAO]
+          type: string
+      required:
+      - parameter identifier
+      - parameter datum
+    RegressionPointAggregateDocument:
+      type: object
+      properties:
+        regression point document:
+          description: A regression point document is a document that encompasses the information associated with some point in a regression. [Allotrope]
+          type: array
+          items:
+            $ref: '#/components/schemas/RegressionPointDocument'
+    RegressionPointDocument:
+      type: object
+      properties:
+        regression feature:
+          description: A regression feature is an facet that defines the feature with the role of a description or classification of a property, characteristic or facet of some data with the role of dependent variable in some regression processing. [Allotrope]
+          type: string
+        standard name:
+          description: A standard name is an written name that denotes some standard. [Allotrope]
+          type: string
+      required:
+      - regression feature

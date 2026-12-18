@@ -1,9 +1,9 @@
 openapi: 3.1.0
 info:
   title: ASM Chromatography Schemas
-  version: 2026.09.0
+  version: 2026.12.0
   description: >-
-    Components that the official REC/2026/09 gas and liquid chromatography
+    Components that the official REC/2026/12 gas and liquid chromatography
     schemas define identically (shared ASM chromatography detector and
     processing definitions).
 components:
