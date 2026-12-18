@@ -235,4 +235,6 @@ class TestPrimitiveUnions:
         assert primitive_unions(schemas) == ["ByRef", "Stamp"]
 
     def test_real_commons_unions(self):
-        assert primitive_unions(merged_commons_schemas()) == ["DateTimeStampValue", "DateTimeValue", "IntegerValue"]
+        assert primitive_unions(merged_commons_schemas()) == [
+            "CustomManifest", "DateTimeStampValue", "DateTimeValue", "IntegerValue",
+        ]

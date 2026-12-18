@@ -279,15 +279,15 @@ class TestModuleVersions:
     """Every language publishes a module at its OpenAPI ``info.version``."""
 
     @pytest.mark.parametrize("lang, key, expected", [
-        ("java", "artifactVersion", "2026.09.0"),
-        ("typescript", "npmVersion", "2026.9.0"),
-        ("csharp", "packageVersion", "2026.9.0"),
-        ("python", "packageVersion", "2026.9.0"),
+        ("java", "artifactVersion", "2026.12.0"),
+        ("typescript", "npmVersion", "2026.12.0"),
+        ("csharp", "packageVersion", "2026.12.0"),
+        ("python", "packageVersion", "2026.12.0"),
     ])
     def test_spec_version_in_every_language(self, lang: str, key: str, expected: str, tmp_path: Path):
         from allotrope_gen.command import module_version, write_config
         from allotrope_gen.config import LANGUAGES
-        assert module_version("gc") == "2026.09.0"
+        assert module_version("gc") == "2026.12.0"
         cfg = LANGUAGES[lang]
         config = json.loads(write_config(cfg.extra_props, "gc", cfg, tmp_path).read_text(encoding="utf-8"))
         assert config[key] == expected
@@ -306,10 +306,10 @@ class TestModuleVersions:
             assert resolve_version(cfg.commons_version, "", prerelease) == published
 
     @pytest.mark.parametrize("lang, key, expected", [
-        ("java", "artifactVersion", "2026.09.0-beta1"),
-        ("typescript", "npmVersion", "2026.9.0-beta.1"),
-        ("csharp", "packageVersion", "2026.9.0-beta.1"),
-        ("python", "packageVersion", "2026.9.0b1"),
+        ("java", "artifactVersion", "2026.12.0-beta1"),
+        ("typescript", "npmVersion", "2026.12.0-beta.1"),
+        ("csharp", "packageVersion", "2026.12.0-beta.1"),
+        ("python", "packageVersion", "2026.12.0b1"),
     ])
     def test_prerelease_in_every_language(self, lang: str, key: str, expected: str, tmp_path: Path):
         from allotrope_gen.command import write_config

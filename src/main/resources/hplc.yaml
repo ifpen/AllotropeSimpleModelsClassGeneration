@@ -1,8 +1,8 @@
 openapi: 3.1.0
 info:
   title: ASM Liquid Chromatography Schemas
-  version: 2026.09.0
-  description: Full root-reachable model for the Allotrope Simple Model Liquid Chromatography (tabular embed) REC/2026/09 schema.
+  version: 2026.12.0
+  description: Full root-reachable model for the Allotrope Simple Model Liquid Chromatography (tabular embed) REC/2026/12 schema.
 components:
   schemas:
     liquidChromatographySimpleModel:
@@ -16,7 +16,12 @@ components:
           type: string
           enum:
           - http://purl.allotrope.org/manifests/liquid-chromatography/REC/2026/09/liquid-chromatography.manifest
-          default: http://purl.allotrope.org/manifests/liquid-chromatography/REC/2026/09/liquid-chromatography.manifest
+          - http://purl.allotrope.org/manifests/liquid-chromatography/REC/2026/12/liquid-chromatography.manifest
+          default: http://purl.allotrope.org/manifests/liquid-chromatography/REC/2026/12/liquid-chromatography.manifest
+        $asm.custom-manifests:
+          type: array
+          items:
+            $ref: ./core.yaml#/components/schemas/CustomManifest
     HplcMeasurementAggregateDocument:
       type: object
       properties:
@@ -137,6 +142,8 @@ components:
           $ref: ./core.yaml#/components/schemas/AnalysisSequenceDocument
         calculated data aggregate document:
           $ref: ./core.yaml#/components/schemas/CalculatedDataAggregateDocument
+        calibration aggregate document:
+          $ref: ./core.yaml#/components/schemas/CalibrationAggregateDocument
         custom information aggregate document:
           $ref: ./core.yaml#/components/schemas/CustomInformationAggregateDocument
         data system document:
